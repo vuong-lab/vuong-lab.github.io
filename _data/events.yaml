@@ -1,21 +1,21 @@
 - name: End of Summer Picnic 2026
   group: gathering
-  image: images/placeholder.svg
+  image: images/events/eosp2026.jpeg
   description: End of Summer Picnic, August 2026
 
 - name: Tea House
   group: gathering
-  image: images/placeholder.svg
+  image: images/events/teahouse2026.jpg
   description: Lab gathering at Tea House, June 2026
 
 - name: Brain Day
   group: gathering
-  image: images/placeholder.svg
+  image: images/events/BrainDay2025.png
   description: Brain Day, November 2025
 
 - name: End of Summer Picnic 2025
   group: gathering
-  image: images/placeholder.svg
+  image: images/events/eosp2025.jpg
   description: End of Summer Picnic, August 2025
 
 - name: EaTO
