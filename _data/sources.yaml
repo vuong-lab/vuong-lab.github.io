@@ -1,3 +1,20 @@
+- id: doi:10.1016/j.celrep.2026.117747
+  image: images/placeholder.svg
+
+- id: doi:10.3389/frmbi.2026.1834726
+  image: images/frontiers.svg
+  extra-links:
+    - type: preprint
+      link: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13416100/
+      text: PMC Full Text
+
+- id: doi:10.1016/j.cophys.2026.100910
+  image: images/placeholder.svg
+  extra-links:
+    - type: preprint
+      link: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13016856/
+      text: PMC Full Text
+
 - id: doi:10.1038/s41564-025-02022-7
   image: images/naturemicro.svg
 
@@ -90,7 +107,7 @@
       text: PMC Full Text
 - id: doi:10.1016/j.cell.2018.04.027
   image: images/cell.svg
-  extra-links:  
+  extra-links:
     - type: preprint
       link: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6003870/
       text: PMC Full Text
@@ -123,13 +140,13 @@
       text: PMC Full Text
 - id: doi:10.1146/annurev-neuro-072116-031347
   image: images/annualreviews.svg
-  extra-links:  
+  extra-links:
     - type: preprint
       link: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6661159/
       text: PMC Full Text
 - id: doi:10.1038/s41386-018-0211-9
   image: images/neuropsycho.svg
-  extra-links:  
+  extra-links:
     - type: preprint
       link: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6224506/
       text: PMC Full Text
@@ -138,31 +155,31 @@
       text: Nature Medicine
 - id: doi:10.1016/j.biopsych.2016.08.024
   image: images/biopsych.svg
-  extra-links:  
+  extra-links:
     - type: preprint
       link: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5285286/
       text: PMC Full Text
 - id: doi:10.3389/fncel.2020.600777
   image: images/frontiers.svg
-  extra-links:  
+  extra-links:
     - type: preprint
       link: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7735995/
       text: PMC Full Text
 - id: doi:10.1016/j.neuroscience.2015.08.060
   image: images/neuroscience.svg
-  extra-links:  
+  extra-links:
     - type: preprint
       link: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4603663/
       text: PMC Full Text
 - id: doi:10.1007/s11427-013-4493-1
   image: images/scichina.svg
-  extra-links:  
+  extra-links:
     - type: preprint
       link: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3804076/
       text: PMC Full Text
 - id: doi:10.1523/JNEUROSCI.3382-15.2015
   image: images/jneuro.svg
-  extra-links:  
+  extra-links:
     - type: preprint
       link: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4666919/
       text: PMC Full Text
