@@ -1,15 +1,15 @@
 - id: doi:10.1016/j.celrep.2026.117747
-  image: images/placeholder.svg
+  image: images/cellrep.svg
 
 - id: doi:10.3389/frmbi.2026.1834726
-  image: images/frontiers.svg
+  image: images/frontiersmicro.png
   extra-links:
     - type: preprint
       link: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13416100/
       text: PMC Full Text
 
 - id: doi:10.1016/j.cophys.2026.100910
-  image: images/placeholder.svg
+  image: images/cophys.png
   extra-links:
     - type: preprint
       link: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13016856/
