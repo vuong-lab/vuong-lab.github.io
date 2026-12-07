@@ -1,5 +1,63 @@
 # DO NOT EDIT, GENERATED AUTOMATICALLY
 
+- id: doi:10.1016/j.celrep.2026.117747
+  title: Indole-AhR signaling shapes emotional regulation
+  authors:
+  - Minjeong Kim
+  - Helen E. Vuong
+  publisher: Cell Reports
+  date: '2026-09-01'
+  link: https://doi.org/hcv97q
+  image: images/cellrep.svg
+  plugin: sources.py
+  file: sources.yaml
+- id: doi:10.3389/frmbi.2026.1834726
+  title: Shotgun metagenomic analysis reveals taxonomic and functional alterations
+    in the gut microbiome across prodromal and symptomatic Lewy body disease
+  authors:
+  - Xiaowei Zhao
+  - Stuart J. McCarter
+  - Vinod K. Gupta
+  - Kiera M. Grant
+  - Erik K. St. Louis
+  - Kejal Kantarci
+  - Rodolfo Savica
+  - Max Hill
+  - Helen E. Vuong
+  - Christopher Staley
+  - Bradley F. Boeve
+  - Owen A. Ross
+  - Levi M. Teigen
+  - Jaeyun Sung
+  publisher: Frontiers in Microbiomes
+  date: '2026-07-15'
+  link: https://doi.org/hcv97r
+  image: images/frontiersmicro.png
+  extra-links:
+  - type: preprint
+    link: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13416100/
+    text: PMC Full Text
+  plugin: sources.py
+  file: sources.yaml
+- id: doi:10.1016/j.cophys.2026.100910
+  title: Maternal environment during pregnancy shapes offspring neural circuitry and
+    social behaviors
+  authors:
+  - Minjeong Kim
+  - Chloe H Puglisi
+  - Andrew Hojjat
+  - Emily Nagel
+  - Helen E Vuong
+  publisher: Current Opinion in Physiology
+  date: '2026-03-01'
+  link: https://doi.org/hcv97s
+  image: images/cophys.png
+  extra-links:
+  - type: preprint
+    link: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13016856/
+    text: PMC Full Text
+  plugin: sources.py
+  file: sources.yaml
 - id: doi:10.1038/s41564-025-02022-7
   title: Murine maternal microbiome modifies adverse effects of protein undernutrition
     on offspring neurobehaviour
