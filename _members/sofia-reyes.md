@@ -3,7 +3,7 @@ name: Sofia Reyes
 image: images/sofia.jpg
 description:
 role: undergrad
-group: current
+group: past
 aliases:
   - Sofia Reyes
 links:

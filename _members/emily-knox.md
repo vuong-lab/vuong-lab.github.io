@@ -3,7 +3,7 @@ name: Emily Knox
 image: images/Emily.png
 description:
 role: undergrad
-group: current
+group: past
 aliases:
   - Emily Knox
 links:
