@@ -1,6 +1,6 @@
 ---
 name: Chelsea Thao
-image: images/placeholder.svg
+image: images/chelsea.jpeg
 description:
 role: undergrad
 group: current

@@ -1,6 +1,6 @@
 ---
 name: Elliot Lesperance
-image: images/placeholder.svg
+image: images/elliot.jpg
 description:
 role: undergrad
 group: current

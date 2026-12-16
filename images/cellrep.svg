@@ -1,8 +1,8 @@
-<svg id="Blue" xmlns="http://www.w3.org/2000/svg" width="140.26422" height="32" viewBox="0 0 140.26422 32" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg id="Blue" xmlns="http://www.w3.org/2000/svg" viewBox="-10 -64.132 160.264 160.264" xmlns:xlink="http://www.w3.org/1999/xlink">
   <defs>
     <style>
       .cls-1 {
-        fill: #fff;
+        fill: #007DBD;
       }
     </style>
   </defs>
