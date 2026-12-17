@@ -21,3 +21,16 @@ for(const {dir,path,url,id} of files){
  if(!read(path,'utf8').includes(`href="${url}"`)||!html.includes(`id="${id}"`))throw Error(path);
 }
 console.log(i,'legacy news destinations verified');
+const members=readdirSync('../_members').filter(f=>f.endsWith('.md'));
+if(members.length<17)throw Error('Check historical member coverage');
+const sitemap=read('dist/sitemap.xml','utf8');
+for(const file of members){
+ const slug=file.slice(0,-3);
+ if(!/^[a-zA-Z0-9_-]+$/.test(slug))throw Error(file);
+ const url=`/members/${slug}/`,alias=`/members/${slug}.html`;
+ if(!read(`dist${url}index.html`,'utf8').includes(`href="https://vuong.science${url}"`)||sitemap.includes(alias))throw Error('Check profile: '+slug);
+ const redirect=`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Member profile | Vuong Lab</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${url}"></head><body><a href="${url}">View member profile</a></body></html>`;
+ write('dist'+alias,redirect,{flag:'wx'});
+ if(read('dist'+alias,'utf8')!==redirect)throw Error(alias);
+}
+console.log(members.length,'legacy member destinations verified');
