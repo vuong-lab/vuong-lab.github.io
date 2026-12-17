@@ -12,7 +12,7 @@ h1,h2{font-weight:500;letter-spacing:-.022em;line-height:1.17;text-wrap:balance;
 section.hero:has(+ #research){padding-block:clamp(2.75rem,6vw,5.25rem)}
 section.hero a{text-decoration:none;border-bottom:1px solid #c5caff80;padding-bottom:.2em}section.hero a:hover{border-color:currentColor}
 @media(min-width:45rem) and (min-height:30rem){.library section[data-year]>h2{align-self:start;position:sticky;top:6rem}}
-#top{--art:linear-gradient(180deg,#09152fee,#09152f33 11rem),linear-gradient(105deg,#09152ff5 5%,#09152fd9 39%,#09152f33 85%),#09152f url('./science.svg') right top/860px auto repeat;--nav-space:6rem}
+#top{--art:linear-gradient(180deg,#09152fee,#09152f24 11rem),linear-gradient(105deg,#09152ff5 5%,#09152fce 39%,#09152f24 85%),#09152f url('./science.svg') right top/860px auto repeat;--nav-space:6rem}
 #top>header{background:var(--art)}
 #top main.editorial{padding-top:0}
 #top main .hero{background:var(--art);color:white}
@@ -23,7 +23,7 @@ section.hero a{text-decoration:none;border-bottom:1px solid #c5caff80;padding-bo
 #top:has(main .hero)>header>.wrap{min-height:var(--nav-space);padding-block:0;box-sizing:border-box}
 #top main .hero{border-top:var(--nav-space) solid transparent;background-origin:border-box;background-clip:border-box}
 @media(min-width:44rem) and (max-width:64rem){#top{--nav-space:8rem}}
-@media(max-width:48rem){#top{--art:linear-gradient(180deg,#09152fee,#09152f66 11rem),linear-gradient(110deg,#09152fe6,#09152f77),#09152f url('./science.svg') right top/480px auto repeat}}
+@media(max-width:48rem){#top{--art:linear-gradient(180deg,#09152fee,#09152f40 11rem),linear-gradient(110deg,#09152fdf,#09152f50),#09152f url('./science.svg') right top/480px auto repeat}}
 #top main>div.hero{padding-block:clamp(2rem,4vw,3.5rem);min-height:0}
 #top main>div.hero>.wrap{display:grid;grid-template-columns:max-content 1fr;grid-template-rows:auto minmax(1.65rem,auto);gap:1rem 1.5rem;justify-items:start;align-items:center}
 #top main>div.hero h1{grid-column:1/-1;margin:0;max-width:100%;min-width:0;font-size:clamp(1.9rem,5vw,4rem);font-weight:500;line-height:1.15;letter-spacing:-.025em;overflow-wrap:anywhere}
