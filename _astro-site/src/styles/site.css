@@ -2,9 +2,13 @@
 body{margin:0}.wrap{width:min(88%,68rem);margin:auto}
 header,footer,.hero{background:var(--navy);color:white}
 header .wrap,footer .wrap{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;padding-block:1.5rem}
-strong{font-size:1.3rem}a,.hero p{color:var(--accent)}a{text-underline-offset:.3em}a:hover{color:white}a:focus-visible{outline:3px solid currentColor;outline-offset:5px}
-.hero{background:radial-gradient(ellipse at 95% 45%,#393c83,transparent 58%),var(--navy)}
-.hero,#research{padding-block:clamp(3rem,8vw,7rem)}
-h1,h2{font-weight:550;letter-spacing:-.035em;line-height:1.13;text-wrap:balance;margin:0 0 .8em}h1{font-size:clamp(1.9rem,4.3vw,3.7rem);max-width:23ch}h2{font-size:clamp(1.8rem,3vw,2.6rem)}p{max-width:68ch}
-section.hero:has(+ #research){background:linear-gradient(105deg,#09152ff5 5%,#09152fcb 39%,transparent 78%),var(--navy) url('./science.svg') right center/680px auto repeat}
-@media(max-width:48rem){section.hero:has(+ #research){background-size:auto,430px auto;background-image:linear-gradient(115deg,#09152ff2,#09152fab 72%,#09152f44),url('./science.svg')}}
+header strong,footer strong{font-size:1.35rem;font-weight:650;letter-spacing:-.025em}
+a{color:#49428c;text-underline-offset:.3em}a:hover{color:var(--navy)}a:focus-visible{outline:3px solid currentColor;outline-offset:5px}
+:is(header,footer,.hero) a,.hero p{color:var(--accent)}:is(header,footer,.hero) a:hover,header strong a{color:white}
+nav a:hover,nav a:focus-visible{text-decoration:underline;text-decoration-thickness:1px}
+.hero{background:radial-gradient(ellipse at 95% 45%,#393c83,transparent 58%),var(--navy);padding-block:clamp(3rem,7vw,6rem)}
+#research{padding-block:clamp(2.5rem,5vw,4.5rem)}
+h1,h2{font-weight:500;letter-spacing:-.022em;line-height:1.17;text-wrap:balance;margin:0 0 .7em}h1{font-size:clamp(1.9rem,3.85vw,3.3rem);max-width:26ch}h2{font-size:clamp(1.8rem,3vw,2.6rem)}p{max-width:68ch}
+section.hero:has(+ #research){padding-block:clamp(2.75rem,6vw,5.25rem);background:linear-gradient(105deg,#09152fdb 5%,#09152fc4 39%,transparent 78%),var(--navy) url('./science.svg') right center/860px auto repeat}
+section.hero a{text-decoration:none;border-bottom:1px solid #c5caff80;padding-bottom:.2em}section.hero a:hover{border-color:currentColor}
+@media(max-width:48rem){section.hero:has(+ #research){background-size:auto,480px auto;background-image:linear-gradient(115deg,#09152ff2,#09152fab 72%,#09152f44),url('./science.svg')}}
