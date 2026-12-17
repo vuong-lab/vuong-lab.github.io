@@ -1,21 +1,48 @@
 ---
-import '../styles/site.css';
+import Layout from '../Layout.astro';
 import {papers} from '../papers';
-const month = new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
+import {team} from '../directory';
+const names=new Set(team.flatMap(p=>[p.name,...(p.aliases||[])]));
+const years=Array.from(new Set<string>(papers.map(p=>p.date.slice(0,4))));
+const month=new Intl.DateTimeFormat('en-US',{month:'long',timeZone:'UTC'});
+const doi=(p:any)=>String(p.doi||p.id||p.link||'').replace(/^(doi:|https?:\/\/(dx\.)?doi.org\/)/i,'').trim().match(/^10\.\d+\/\S+$/)?.[0];
 ---
-<!doctype html><html lang='en'><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width, initial-scale=1'/><title>Publications | Vuong Lab</title></head><body>
-<header><div class='wrap'><a href='/'>Vuong Lab</a><a href='mailto:hevuong@umn.edu'>Contact</a></div></header>
-<main><div class='hero'><div class='wrap'><h1>Publications</h1></div></div>
-<div class='wrap'><label hidden id='filter'>Search by title, author, journal or year<input type='search'/></label><p role='status'>{papers.length} publications</p>
-{papers.map(p=><article><time datetime={p.date}>{month.format(new Date(p.date))}</time><div><h2><a href={p.link}>{p.title} ↗</a></h2>{p.authors.length>0 && <p>{p.authors.join(', ')}</p>}<em>{p.publisher.replaceAll('&amp;','&')}</em><div>{p['extra-links']?.map(x=><a class='extra' href={x.link}>{x.text}</a>)}</div></div></article>)}
-</div></main></body></html>
+<Layout title='Publications'>
+<div class='hero'><div class='wrap'><h1>Publications</h1></div></div>
+<div class='library'><div class='wrap'>
+<div id='filters' hidden><label>Search publications<input type='search' placeholder='Title, author, journal or year'/></label><label>Year<select><option value=''>All years</option>{years.map(y=><option>{y}</option>)}</select></label><button type='button'>Clear filters</button></div>
+<p role='status'>{papers.length} publications</p>
+{years.map(y=><section data-year={y}><h2>{y}</h2><div>{papers.filter(p=>p.date.startsWith(y)).map(p=><article>
+<time datetime={p.date}>{month.format(new Date(p.date))}</time>
+<h3><a href={p.link}>{p.title} ↗</a></h3>
+<p>{p.authors.map((a,i)=><>{i>0?', ':''}{names.has(a)?<strong>{a}</strong>:a}</>)}</p>
+<em>{p.publisher.replaceAll('&amp;','&')}</em>
+<div>{doi(p)&&<a href={'https://doi.org/'+doi(p)}>DOI: {doi(p)}</a>}{p['extra-links']?.map(x=><a href={x.link}>{x.text}</a>)}</div>
+</article>)}</div></section>)}
+</div></div></Layout>
 <script>
-const filter=document.querySelector('#filter')!;
-filter.removeAttribute('hidden');
-const input=filter.querySelector('input')!;
-const rows=Array.from(document.querySelectorAll('article'));
-input.oninput=()=>{let n=0;for(const row of rows){row.hidden=!row.textContent?.toLowerCase().includes(input.value.trim().toLowerCase());if(!row.hidden)n++}document.querySelector('[role=status]')!.textContent=n===1?'1 publication':`${n} publications`};
+const bar=document.querySelector<HTMLElement>('#filters')!;
+const input=bar.querySelector('input')!,year=bar.querySelector('select')!;
+const groups=document.querySelectorAll<HTMLElement>('[data-year]');
+function update(){
+ const terms=input.value.trim().toLowerCase().split(/\s+/);let count=0;
+ groups.forEach(group=>{
+ let matches=0;
+ group.querySelectorAll('article').forEach(row=>{
+ const text=group.dataset.year+' '+Array.from(row.children,c=>c.textContent).join(' ').toLowerCase();
+ row.hidden=!!(year.value&&year.value!==group.dataset.year)||!terms.every(t=>text.includes(t));
+ if(!row.hidden)matches++;
+ });group.hidden=!matches;count+=matches;
+ });
+ document.querySelector('.library [role=status]')!.textContent=count?`${count} publication${count===1?'':'s'}`:'No matching publications. Try another year or clear the filters.';
+}
+input.oninput=year.onchange=update;
+bar.querySelector('button')!.onclick=()=>{input.value=year.value='';update();input.focus()};
+bar.hidden=false;update();
 </script>
 <style>
-label:not([hidden]){display:block;margin-top:2rem}input{display:block;box-sizing:border-box;width:min(100%,36rem);font:inherit;padding:.5rem;border:1px solid #727598;border-radius:.4rem}article:not([hidden]){display:grid;grid-template-columns:7rem 1fr;border-top:1px solid #d6d8e8;padding:2rem 0}h2{font-size:1.35rem;line-height:1.35;margin:0}article a,article a:hover{color:var(--navy)}h2 a{text-decoration:none}h2 a:hover{text-decoration:underline}article p{color:#52586a;margin:.5rem 0}em,time{color:#504797}.extra{display:inline-block;margin:.6rem 1rem 0 0}@media(max-width:44rem){article:not([hidden]){grid-template-columns:1fr;gap:.6rem}}
+.hero{min-height:0;padding-block:4rem}.hero h1{font-size:clamp(2rem,8vw,5rem)}.library{background:#fffdf9;padding-block:3rem;color:var(--navy);overflow-wrap:anywhere}
+[hidden]{display:none!important}#filters,section{display:grid;gap:1.5rem}#filters{grid-template-columns:1fr 10rem auto;align-items:end}label,button,strong{font-weight:600;color:#076862}input,select,button{display:block;box-sizing:border-box;width:100%;font:inherit;height:3rem;background:white;border:1px solid #878ba4;border-radius:.35rem;padding:0 .8rem;margin-top:.4rem}input,select{color:var(--navy);font-weight:400}button{cursor:pointer;border-color:#076862}button:hover{background:#e5f6f2}
+section{grid-template-columns:1fr 5fr;border-top:1px solid #bfc7da}h2{font-size:2.4rem;color:#51498d;margin:1.5rem 0;font-weight:500}article{padding-block:1.7rem}article+article{border-top:1px solid #dde1eb}h3{font-size:clamp(1.25rem,2vw,1.6rem);margin:.35rem 0;max-width:60ch;text-wrap:pretty}h3 a{color:var(--navy);text-decoration:none}h3 a:hover{text-decoration:underline}article p{color:#465268;line-height:1.5;margin:.6rem 0}time,em{color:#51498d}article div a{display:inline-block;color:#076862;margin:.6rem 1rem 0 0;max-width:100%}
+@media(max-width:44rem){section,#filters{grid-template-columns:1fr;gap:.6rem}article{padding-block:1.2rem}}
 </style>
