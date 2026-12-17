@@ -9,6 +9,6 @@ export const team=await Promise.all(readdirSync('../_members').filter(f=>f.endsW
  const p=parse(meta);
  const path=f==='chelsea-thao.md'?'images/chelsea.jpeg':p.image;
  const src=images['../../'+path];
- const portrait=!src?photo('images/placeholder.svg'):src.format==='svg'?src.src:(await getImage({src,width:Math.min(src.width,1200),format:'webp',quality:85})).src;
+ const portrait=!src?photo('images/placeholder.svg'):import.meta.env.DEV||src.format==='svg'?src.src:(await getImage({src,width:Math.min(src.width,1200),format:'webp',quality:85})).src;
  return {...p,slug:f.slice(0,-3),bio:body.trim(),section:p.role==='pi'?'Principal investigator':p.group==='past'?'Lab alumni':'Current members',portrait};
 }));
