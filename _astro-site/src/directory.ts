@@ -1,9 +1,14 @@
 import {readFileSync,readdirSync} from 'node:fs';
 import {parse} from 'yaml';
-const images=import.meta.glob('../../images/*.{jpg,jpeg,png,svg}',{eager:true,query:'?url',import:'default'});
-export const photo=(path:string)=>images['../../'+path] as string;
-export const team=readdirSync('../_members').filter(f=>f.endsWith('.md')).map(f=>{
+import {getImage} from 'astro:assets';
+import type {ImageMetadata} from 'astro';
+const images=import.meta.glob<ImageMetadata>('../../images/*.{jpg,jpeg,png,svg}',{eager:true,import:'default'});
+export const photo=(path:string)=>images['../../'+path]?.src;
+export const team=await Promise.all(readdirSync('../_members').filter(f=>f.endsWith('.md')).map(async f=>{
  const [,meta,body]=readFileSync('../_members/'+f,'utf8').split(/^---\s*$/m);
  const p=parse(meta);
- return {...p,slug:f.slice(0,-3),bio:body.trim(),section:p.role==='pi'?'Principal investigator':p.group==='past'?'Lab alumni':'Current members',portrait:photo(f==='chelsea-thao.md'?'images/chelsea.jpeg':p.image)||photo('images/placeholder.svg')};
-});
+ const path=f==='chelsea-thao.md'?'images/chelsea.jpeg':p.image;
+ const src=images['../../'+path];
+ const portrait=!src?photo('images/placeholder.svg'):src.format==='svg'?src.src:(await getImage({src,width:Math.min(src.width,1200),format:'webp',quality:85})).src;
+ return {...p,slug:f.slice(0,-3),bio:body.trim(),section:p.role==='pi'?'Principal investigator':p.group==='past'?'Lab alumni':'Current members',portrait};
+}));
