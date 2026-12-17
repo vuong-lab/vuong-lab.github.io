@@ -58,7 +58,7 @@
   image: images/bbr.svg
   extra-links:
     - type: preprint
-      link: https://pubmed.ncbi.nlm.nih.gov/33979656/
+      link: https://pmc.ncbi.nlm.nih.gov/articles/PMC10337120/
       text: PMC Full Text
 - id: doi:10.1038/s41586-020-2745-3
   image: images/nature.svg
