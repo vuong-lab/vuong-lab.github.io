@@ -5,6 +5,7 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {parse} from 'yaml';
 const read=(path:string)=>readFileSync('../'+path,'utf8');
 const [title,...intro]=read('index.md').split('# ')[1].split('[Read more]')[0].trim().split(/\n+/);
+const headline=title.split(/(maternal and early-life microbes|nervous system)/i);
 const projects=Array.from(read('research/index.md').matchAll(/## .*?<\/i>([^\n]+)/g),m=>m[1].trim());
 const news=readdirSync('../_posts').filter(f=>f.endsWith('.md')).sort().reverse().flatMap(f=>{
  const [,meta,body]=read('_posts/'+f).split(/^---\s*$/m);
@@ -13,8 +14,9 @@ const news=readdirSync('../_posts').filter(f=>f.endsWith('.md')).sort().reverse(
 const month=(date:string)=>new Date(date).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
 ---
 <Layout title='Home'>
-<section class='hero'><div class='wrap'><p>University of Minnesota</p><h1>{title}</h1><a href='#research'>Explore our research ↓</a></div></section>
+<section class='hero'><div class='wrap'><p>University of Minnesota</p><h1>{headline.map((text,i)=>i%2?<span class={/^maternal/i.test(text)?'microbes':'neural'}>{text}</span>:text)}</h1><a href='#research'>Explore our research ↓</a></div></section>
 <section id='research' class='wrap'><h2>Our research</h2>{intro.map(p=><p>{p.replace('_in utero_','in utero')}</p>)}<div class='topics'>{projects.map(t=><h3>{t}</h3>)}</div></section>
 <section class='band'><div class='wrap'><h2>Recent publications</h2>{papers.slice(0,3).map(p=><article class='entry'><time datetime={p.date}>{month(p.date)}</time><div><h3><a href={p.link}>{p.title} ↗</a></h3>{p.authors.slice(0,3).join(', ')}{p.authors.length>3?', et al.':''}<em>{p.publisher}</em></div></article>)}<a href='/publications/'>All publications →</a></div></section>
 <section id='news' class='wrap'><h2>Lab news</h2>{news.map(n=><article class='entry'><time datetime={n.date}>{month(n.date)}</time><div>{n.text}</div></article>)}</section>
 </Layout>
+<style>.microbes{color:#8dded7}.neural{color:#b9c3ff;display:inline-block;max-width:100%}</style>
