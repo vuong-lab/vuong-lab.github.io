@@ -7,8 +7,7 @@ a{color:#49428c;text-underline-offset:.3em}a:hover{color:var(--navy)}a:focus-vis
 :is(header,footer,.hero) a,.hero p{color:var(--accent)}:is(header,footer,.hero) a:hover,header strong a{color:white}
 nav a:hover,nav a:focus-visible{text-decoration:underline;text-decoration-thickness:1px}
 .hero{background:radial-gradient(ellipse at 95% 45%,#393c83,transparent 58%),var(--navy);padding-block:clamp(3rem,7vw,6rem)}
-#research{padding-block:clamp(2.5rem,5vw,4.5rem)}
-h1,h2{font-weight:500;letter-spacing:-.022em;line-height:1.17;text-wrap:balance;margin:0 0 .7em}h1{font-size:clamp(1.9rem,3.85vw,3.3rem);max-width:26ch}h2{font-size:clamp(1.8rem,3vw,2.6rem)}p{max-width:68ch}
-section.hero:has(+ #research){padding-block:clamp(2.75rem,6vw,5.25rem);background:linear-gradient(105deg,#09152fdb 5%,#09152fc4 39%,transparent 78%),var(--navy) url('./science.svg') right center/860px auto repeat}
+#research{padding-block:clamp(2.5rem,5vw,5.25rem);background:linear-gradient(105deg,#09152fdb 5%,#09152fc4 39%,transparent 78%),var(--navy) url('./science.svg') right center/860px auto repeat}
 section.hero a{text-decoration:none;border-bottom:1px solid #c5caff80;padding-bottom:.2em}section.hero a:hover{border-color:currentColor}
 @media(max-width:48rem){section.hero:has(+ #research){background-size:auto,480px auto;background-image:linear-gradient(115deg,#09152ff2,#09152fab 72%,#09152f44),url('./science.svg')}}
+@media(min-width:45rem) and (min-height:30rem){.library section[data-year]>h2{align-self:start;position:sticky;top:6rem}}
