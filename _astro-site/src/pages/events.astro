@@ -1,10 +1,9 @@
 ---
 import Layout from '../Layout.astro';
-import {readFileSync,readdirSync} from 'node:fs';
+import News from '../News.astro';
+import {readFileSync} from 'node:fs';
 import {parse} from 'yaml';
-const read=(p:string)=>readFileSync('../'+p,'utf8');
-const events=parse(read('_data/events.yaml'));
+const events=parse(readFileSync('../_data/events.yaml','utf8'));
 const photos=import.meta.glob('../../../images/events/*',{query:'?url',import:'default',eager:true});
-const news=readdirSync('../_posts').filter(f=>f.endsWith('.md')).sort().reverse().flatMap(f=>{const [,meta,text]=read('_posts/'+f).split(/^---\s*$/m);return parse(meta)?.category==='news'?[{date:f.slice(0,10),text:text.trim().replace(/\[([^\]]+)\]\([^)]+\)/g,'$1')}]:[]});
 ---
-<Layout title='Lab Life'><div class='wrap'><h1>Lab Life</h1><a href='#news'>Lab news ↓</a><div class='gallery'>{events.map(e=><figure><img src={photos['../../../'+e.image] as string} alt={e.name} loading='lazy'/><figcaption>{e.description}</figcaption></figure>)}</div><section id='news'><h2>Lab news</h2>{news.map(n=><article class='entry'><time datetime={n.date}>{n.date}</time><div>{n.text}</div></article>)}</section></div></Layout>
+<Layout title='Lab Life'><div class='wrap'><h1>Lab Life</h1><a href='#news'>Lab news ↓</a><div class='gallery'>{events.map(e=><figure><img src={photos['../../../'+e.image] as string} alt={e.name} loading='lazy'/><figcaption>{e.description}</figcaption></figure>)}</div><section id='news'><h2>Lab news</h2><News /></section></div></Layout>

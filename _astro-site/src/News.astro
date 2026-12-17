@@ -1,0 +1,24 @@
+---
+import {readFileSync,readdirSync} from 'node:fs';
+import {parse} from 'yaml';
+const {limit}=Astro.props;
+const format=new Intl.DateTimeFormat('en-US',{dateStyle:'long',timeZone:'UTC'});
+function parts(text:string){
+ const out:{label:string,href?:string}[]=[];
+ let pos=0;
+ for(const m of text.matchAll(/\[([^\]]+)\]\(([^\s)]+)\)/g)){
+  const start=m.index!;
+  out.push({label:text.slice(pos,start)},{label:m[1],href:/^(https?:\/\/|mailto:|\/(?!\/)|#)/i.test(m[2])?m[2]:undefined});
+  pos=start+m[0].length;
+ }
+ return [...out,{label:text.slice(pos)}];
+}
+const news=readdirSync('../_posts').filter(f=>f.endsWith('.md')).sort().reverse().flatMap(f=>{
+ const [,meta,...body]=readFileSync('../_posts/'+f,'utf8').split(/^---[ \t]*\r?$/m);
+ if(parse(meta)?.category!=='news')return [];
+ const text=body.join('---').replace(/<i\b[^>]*\bfa-[^>]*>\s*<\/i>/gi,'').trim();
+ return [{date:f.slice(0,10),tokens:parts(text)}];
+}).slice(0,limit);
+---
+{news.map(n=><article class='entry'><time datetime={n.date}>{format.format(new Date(n.date))}</time><div>{n.tokens.map(t=>t.href?<a href={t.href}>{t.label}</a>:t.label)}</div></article>)}
+<style>.entry div{white-space:pre-line;overflow-wrap:anywhere}.entry a{color:#086862;text-decoration:underline;text-underline-offset:.15em}@media(min-width:48rem){.entry{grid-template-columns:12rem minmax(0,1fr)}}</style>
