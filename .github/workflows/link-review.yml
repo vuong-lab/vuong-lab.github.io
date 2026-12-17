@@ -1,0 +1,29 @@
+name: External link review
+on:
+  push:
+    branches: [astro-redesign]
+    paths: [.github/workflows/link-review.yml, '_data/citations.yaml', '_astro-site/src/**']
+permissions: {contents: read}
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v5
+        with: {node-version: '24'}
+      - run: npm install && npm run build
+        working-directory: _astro-site
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: --scheme https --scheme http --exclude-all-private --exclude 'docs\.google\.com|vuong\.science|[?&]token=' --max-concurrency 3 --max-retries 1 --timeout 20 --verbose '_astro-site/dist/**/*.html'
+          fail: false
+          format: markdown
+          output: links.md
+          jobSummary: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: external-link-review
+          path: links.md
+          if-no-files-found: error
