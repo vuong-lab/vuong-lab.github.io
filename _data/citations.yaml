@@ -86,7 +86,7 @@
   image: images/naturemicro.svg
   plugin: sources.py
   file: sources.yaml
-- id: doi:10.1016/j.isci.2025.112059
+- id: doi:10.1016/j.isci.2024.111699
   title: Select microbial metabolites in the small intestinal lumen regulate vagal
     activity via receptor-mediated signaling
   authors:
@@ -104,9 +104,13 @@
   - Felix E. Schweizer
   - Elaine Y. Hsiao
   publisher: iScience
-  date: '2025-03-01'
-  link: https://doi.org/g9qnt3
+  date: '2024-12-27'
+  link: https://doi.org/10.1016/j.isci.2024.111699
   image: images/iscience.svg
+  extra-links:
+  - type: correction
+    link: https://doi.org/10.1016/j.isci.2025.112059
+    text: Published correction
   plugin: sources.py
   file: sources.yaml
 - id: doi:10.1111/febs.70031
