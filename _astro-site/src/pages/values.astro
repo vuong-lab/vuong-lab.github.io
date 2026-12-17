@@ -1,0 +1,7 @@
+---
+import Layout from '../Layout.astro';
+import {photo} from '../directory';
+import {readFileSync} from 'node:fs';
+const paragraphs=readFileSync('../values/index.md','utf8').split('{%')[0].split('</i>Lab values')[1].trim().split(/\n\s*\n/);
+---
+<Layout title='Values'><div class='wrap'><h1>Lab values</h1>{paragraphs.map(p=><p>{p.split('**').map((s,i)=>i%2?<strong>{s}</strong>:s)}</p>)}<h2><a href='https://sammykatta.com/pledge'>Our pledge ↗</a></h2><a href={photo('images/labvalues.svg')}><img src={photo('images/labvalues.svg')} alt='Open the lab values pledge graphic'/></a></div></Layout>

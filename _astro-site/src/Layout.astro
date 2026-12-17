@@ -2,10 +2,9 @@
 import './styles/site.css';
 import './styles/layout.css';
 const {title}=Astro.props;
+const links=['research','team','publications','events','values','contact'];
 ---
-<!doctype html><html lang='en'><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width,initial-scale=1'/><title>{title} | Vuong Lab</title></head><body>
-<header><div class='wrap'><strong><a href='/'>Vuong Lab</a></strong><nav><button hidden aria-controls='links' aria-expanded='false'>Menu</button><div id='links'><a href='/research/'>Research</a><a href='/team/'>People</a><a href='/publications/'>Publications</a><a href='/#news'>Lab news</a><a href='#contact'>Contact</a></div></nav></div></header>
-<main><slot/></main><footer id='contact'><div class='wrap'><strong>Vuong Lab</strong>University of Minnesota<a href='mailto:hevuong@umn.edu'>hevuong@umn.edu</a></div></footer>
+<!doctype html><html lang='en'><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width,initial-scale=1'/><title>{title} | Vuong Lab</title></head><body><header><div class='wrap'><strong><a href='/'>Vuong Lab</a></strong><nav><button hidden aria-controls='links' aria-expanded='false'>Menu</button><div id='links'>{links.map((slug,i)=><a href={'/'+slug+'/'}>{['Research','People','Publications','Lab Life','Values','Contact'][i]}</a>)}</div></nav></div></header><main class:list={{editorial:['Lab Life','Values','Contact'].includes(title)}}><slot/></main><footer id='contact'><div class='wrap'><strong>Vuong Lab</strong>University of Minnesota<a href='mailto:hevuong@umn.edu'>hevuong@umn.edu</a></div></footer>
 <script>
 const button=document.querySelector('nav button')!;
 button.removeAttribute('hidden');
@@ -14,3 +13,4 @@ button.addEventListener('click',()=>set(button.getAttribute('aria-expanded')!=='
 document.querySelector('#links')!.addEventListener('click',()=>set(false));
 button.parentElement!.addEventListener('keydown',e=>{if(e.key==='Escape'){set(false);button.focus()}});
 </script></body></html>
+<style is:global>.editorial{padding-block:4rem;color:var(--navy)}.editorial h1{color:var(--navy)}.editorial a{color:#49428c}.editorial p{max-width:66ch;line-height:1.75}.editorial .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:2rem;margin-top:3rem}.editorial figure{margin:0}.editorial img{width:100%;border-radius:1rem}.editorial figcaption{margin-top:.6rem}header .wrap{flex-wrap:wrap}#links{z-index:5}</style>

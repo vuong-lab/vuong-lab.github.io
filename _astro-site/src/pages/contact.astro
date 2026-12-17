@@ -1,0 +1,5 @@
+---
+import Layout from '../Layout.astro';
+import {photo} from '../directory';
+---
+<Layout title='Contact'><div class='wrap'><h1>Contact</h1><p><a href='mailto:hevuong@umn.edu'>hevuong@umn.edu</a> · <a href='tel:+16126265719'>(612) 626-5719</a></p><h2>Mailing address</h2><address>Phillips-Wangensteen Building, Rm 13-121<br/>516 Delaware St SE<br/>Minneapolis, MN 55455</address><p><a href='https://goo.gl/maps/LbPae5VfSGAkane56'>Google Maps ↗</a> · <a href='/team/#join'>Joining the lab</a></p><div class='gallery'>{['east','west'].map(b=><figure><img src={photo('images/'+b+'.jpg')} alt=''/><figcaption>University of Minnesota · {b==='east'?'East':'West'} Bank</figcaption></figure>)}</div></div></Layout>
