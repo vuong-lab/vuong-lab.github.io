@@ -1,11 +1,13 @@
 name: Astro build check
-on: workflow_dispatch
+on:
+  push:
+    branches: [astro-redesign]
 permissions:
   contents: read
 jobs:
   build:
-    if: github.ref == 'refs/heads/astro-redesign'
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
         with:
@@ -13,5 +15,5 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - run: npm install && npm run build
+      - run: npm install && npm run build && test -s dist/index.html
         working-directory: _astro-site
