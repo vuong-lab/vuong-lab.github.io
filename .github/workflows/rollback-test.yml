@@ -1,0 +1,24 @@
+name: Rollback test
+on:
+  push:
+    branches: [astro-redesign]
+    paths: [.github/workflows/rollback-test.yml]
+permissions:
+  contents: read
+jobs:
+  restore:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: backup/pre-astro-output-2026-12-17
+          persist-credentials: false
+      - run: |
+          test $(git rev-parse HEAD) = 7c67fa6a74208cc1cae60642680ef652c846b7d4
+          site=$(mktemp -d)
+          echo simulated > $site/index.html
+          touch $site/stale-file
+          rsync -a --delete --exclude=/.git/ ./ $site/
+          test -s $site/index.html
+          test ! -e $site/stale-file
+          diff -qr --exclude=.git . $site
