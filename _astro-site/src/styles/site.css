@@ -23,7 +23,11 @@ section.hero a{text-decoration:none;border-bottom:1px solid #c5caff80;padding-bo
 #top:has(main .hero)>header>.wrap{min-height:var(--nav-space);padding-block:0;box-sizing:border-box}
 #top main .hero{border-top:var(--nav-space) solid transparent;background-origin:border-box;background-clip:border-box}
 @media(min-width:44rem) and (max-width:64rem){#top{--nav-space:8rem}}
-@media(max-width:48rem){#top{--art:linear-gradient(180deg,#09152fee,#09152f40 11rem),linear-gradient(110deg,#09152fdf,#09152f50),#09152f url('./science.svg') right top/480px auto repeat}}
+@media(max-width:48rem){
+#top{--art:linear-gradient(105deg,#09152f80,#09152f40 50%,#09152f08 90%),#09152f url('./science.svg') right top/480px auto repeat}
+#top>header .brand,#top main .hero .wrap{text-shadow:0 1px 3px #09152f,0 0 8px #09152f}
+#top>header nav button{background:#09152fcc}
+}
 #top main>div.hero{padding-block:clamp(2rem,4vw,3.5rem);min-height:0}
 #top main>div.hero>.wrap{display:grid;grid-template-columns:max-content 1fr;grid-template-rows:auto minmax(1.65rem,auto);gap:1rem 1.5rem;justify-items:start;align-items:center}
 #top main>div.hero h1{grid-column:1/-1;margin:0;max-width:100%;min-width:0;font-size:clamp(1.9rem,5vw,4rem);font-weight:500;line-height:1.15;letter-spacing:-.025em;overflow-wrap:anywhere}
