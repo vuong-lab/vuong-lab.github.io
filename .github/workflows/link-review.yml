@@ -2,11 +2,11 @@ name: External link review
 on:
   push:
     branches: [astro-redesign]
-    paths: [.github/workflows/link-review.yml, '_data/citations.yaml', '_astro-site/src/**']
+    paths: [.github/workflows/link-review.yml, '_data/**', '_members/**', '_posts/**', '_astro-site/src/**']
 permissions: {contents: read}
 jobs:
   review:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
@@ -17,13 +17,35 @@ jobs:
         working-directory: _astro-site
       - uses: lycheeverse/lychee-action@v2
         with:
-          args: --scheme https --scheme http --exclude-all-private --exclude 'docs\.google\.com|vuong\.science|[?&]token=' --max-concurrency 3 --max-retries 1 --timeout 20 --verbose '_astro-site/dist/**/*.html'
+          args: --root-dir "$PWD/_astro-site/dist" --scheme https --scheme http --exclude-all-private --exclude 'docs\.google\.com|vuong\.science|[?&]token=' --max-concurrency 3 --max-retries 1 --timeout 20 --verbose '_astro-site/dist/**/*.html'
           fail: false
           format: markdown
           output: links.md
           jobSummary: true
+      - name: Group external errors
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import csv,re,os
+          from collections import defaultdict
+          report=Path('links.md').read_text()
+          rows=defaultdict(set);page='unknown';other=0
+          for line in report.splitlines():
+              if line.startswith('### Errors in '):page=line[14:]
+              if not line.startswith('* ['):continue
+              m=re.match(r'\* \[([^]]+)\] <(https?://[^>]+)>',line)
+              if m:rows[m[2],m[1]].add(page)
+              else:other+=1
+          with open('review.csv','w',newline='') as out:
+              w=csv.writer(out);w.writerow(['URL','Status','Pages'])
+              for (url,status),pages in sorted(rows.items()):w.writerow([url,status,'; '.join(sorted(pages))])
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:print(f'External URLs flagged: {len({u for u,s in rows})}; other report entries: {other}. See review.csv and links.md.',file=out)
+          if 'Cannot resolve root-relative link' in report:print('::warning::Root-relative resolution errors remain')
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: external-link-review
-          path: links.md
+          path: |
+            links.md
+            review.csv
           if-no-files-found: error
