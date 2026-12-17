@@ -1,10 +1,16 @@
 ---
+import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/source-sans-3';
 import './styles/site.css';
 import './styles/layout.css';
 const {title}=Astro.props;
 const links=['research','team','publications','events','values','contact'];
 ---
-<!doctype html><html lang='en'><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width,initial-scale=1'/><title>{title} | Vuong Lab</title></head><body><header><div class='wrap'><strong><a href='/'>Vuong Lab</a></strong><nav><button hidden aria-controls='links' aria-expanded='false'>Menu</button><div id='links'>{links.map((slug,i)=><a href={'/'+slug+'/'}>{['Research','People','Publications','Lab Life','Values','Contact'][i]}</a>)}</div></nav></div></header><main class:list={{editorial:['Lab Life','Values','Contact'].includes(title)}}><slot/></main><footer id='contact'><div class='wrap'><strong>Vuong Lab</strong>University of Minnesota<a href='mailto:hevuong@umn.edu'>hevuong@umn.edu</a></div></footer>
+<!doctype html><html lang='en'><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width,initial-scale=1'/><title>{title} | Vuong Lab</title></head><body id='top'><header><div class='wrap'><strong><a href='/' class='brand'>Vuong <span>Lab</span></a></strong><nav aria-label='Primary'><button hidden aria-controls='links' aria-expanded='false'>Menu</button><div id='links'>{links.map((slug,i)=><a aria-current={Astro.url.pathname.split('/')[1]===slug?'page':undefined} href={'/'+slug+'/'}>{['Research','People','Publications','Lab Life','Values','Contact'][i]}</a>)}</div></nav></div></header><main class:list={{editorial:['Lab Life','Values','Contact'].includes(title)}}><slot/></main><footer id='contact'><div class='wrap footprint'>
+<div><a class='brand' href='/'>Vuong <span>Lab</span></a><p>University of Minnesota</p></div>
+<div role='navigation' aria-label='Footer' class='directory'>{links.map((slug,i)=><a href={'/'+slug+'/'}>{['Research','People','Publications','Lab Life','Values','Contact'][i]}</a>)}</div>
+<div><a href='mailto:hevuong@umn.edu'>hevuong@umn.edu</a><a class='back' href='#top'>Back to top ↑</a></div>
+</div></footer>
 <script>
 const button=document.querySelector('nav button')!;
 button.removeAttribute('hidden');
@@ -14,3 +20,19 @@ document.querySelector('#links')!.addEventListener('click',()=>set(false));
 button.parentElement!.addEventListener('keydown',e=>{if(e.key==='Escape'){set(false);button.focus()}});
 </script></body></html>
 <style is:global>.editorial{padding-block:4rem;color:var(--navy)}.editorial h1{color:var(--navy)}.editorial a{color:#49428c}.editorial p{max-width:66ch;line-height:1.75}.editorial .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:2rem;margin-top:3rem}.editorial figure{margin:0}.editorial img{width:100%;border-radius:1rem}.editorial figcaption{margin-top:.6rem}header .wrap{flex-wrap:wrap}#links{z-index:5}</style>
+<style is:global>
+body{font-family:'Source Sans 3 Variable',sans-serif}
+body :is(h1,h2,h3,header,footer,button){font-family:'DM Sans Variable',sans-serif}
+header,footer#contact{background:#101933;color:white}
+header .brand,footer#contact .brand{font-size:1.75rem;letter-spacing:-.045em;font-weight:680;color:white;text-decoration:none;white-space:nowrap}
+.brand span{font-weight:420;color:#8dded7}
+#links a[aria-current]{text-decoration:underline;text-decoration-color:#52bcb4;text-underline-offset:.45em;text-decoration-thickness:2px}
+footer#contact{padding:0;border-top:1px solid #344360}
+footer#contact .footprint{display:grid;grid-template-columns:1.2fr 1.2fr auto;gap:2rem;padding-block:3.5rem;align-items:start;text-align:left}
+.footprint p{margin:.6rem 0;color:#c4cce1}
+.footprint .directory{display:grid;grid-template-columns:1fr 1fr;gap:.85rem 1rem}
+footer#contact .footprint a:not(.brand){color:#edf0ff;text-decoration:none;font-size:1rem}
+footer#contact .footprint a:hover{text-decoration:underline;text-underline-offset:.25em}
+footer#contact .footprint a.back{display:block;color:#8dded7;margin-top:1rem}
+@media(max-width:52rem){footer#contact .footprint{grid-template-columns:1fr;padding-block:2.5rem}}
+</style>
