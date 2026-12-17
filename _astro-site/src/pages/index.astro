@@ -1,22 +1,25 @@
 ---
 import Layout from '../Layout.astro';
+import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/source-sans-3';
+import picnic from '../../../images/events/eosp2026.jpeg?url';
 import {papers} from '../papers';
 import {readFileSync,readdirSync} from 'node:fs';
 import {parse} from 'yaml';
 const read=(path:string)=>readFileSync('../'+path,'utf8');
 const [title,...intro]=read('index.md').split('# ')[1].split('[Read more]')[0].trim().split(/\n+/);
 const headline=title.split(/(maternal and early-life microbes|nervous system)/i);
-const projects=Array.from(read('research/index.md').matchAll(/## .*?<\/i>([^\n]+)/g),m=>m[1].trim());
-const news=readdirSync('../_posts').filter(f=>f.endsWith('.md')).sort().reverse().flatMap(f=>{
- const [,meta,body]=read('_posts/'+f).split(/^---\s*$/m);
- return parse(meta)?.category==='news'?[{date:f.slice(0,10),text:body.trim().replace(/\[([^\]]+)\]\([^)]+\)/g,'$1')}]:[];
-}).slice(0,3);
+const projects=Array.from(read('research/index.md').matchAll(/## .*?<\/i>([^\n]+)[\s\S]*?link="(research\/#[^"]+)"/g));
+const questions=['How do microbes during pregnancy and early life shape the developing nervous system?','How do genes and environmental exposures interact with the microbiota to influence brain development?','What can the human microbiome tell us about neurological health and disease?'];
+const art=['M50 61Q92 82 84 22Q91 73 133 44Q88 82 128 110Q82 81 53 110Q80 77 50 61ZM50 61L31 37M50 61L22 68M84 22L69 10M133 44L152 19M133 44L165 54M128 110L152 104M53 110L26 108','M55 13C55 61 136 67 136 116M136 13C136 61 55 67 55 116M60 28H131M74 45H117M74 84H117M60 101H131','M60 116V92C6 12 134-22 135 49L149 71H135Q138 98 108 92V116M62 68C29 42 83 9 95 35C124 26 133 70 99 67Q74 85 62 68M95 35Q76 44 90 58M61 43Q81 42 73 65'];
+const news=readdirSync('../_posts').filter(f=>f.endsWith('.md')).sort().reverse().flatMap(f=>{const [,meta,body]=read('_posts/'+f).split(/^---\s*$/m);return parse(meta)?.category==='news'?[{date:f.slice(0,10),text:body.trim().replace(/\[([^\]]+)\]\([^)]+\)/g,'$1')}]:[]}).slice(0,3);
 const month=(date:string)=>new Date(date).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
 ---
 <Layout title='Home'>
 <section class='hero'><div class='wrap'><p>University of Minnesota</p><h1>{headline.map((text,i)=>i%2?<span class={/^maternal/i.test(text)?'microbes':'neural'}>{text}</span>:text)}</h1><a href='#research'>Explore our research ↓</a></div></section>
-<section id='research' class='wrap'><h2>Our research</h2>{intro.map(p=><p>{p.replace('_in utero_','in utero')}</p>)}<div class='topics'>{projects.map(t=><h3>{t}</h3>)}</div></section>
+<section id='research' class='wrap'><h2>Our research</h2>{intro.map(p=><p>{p.replace('_in utero_','in utero')}</p>)}<div class='topics'>{projects.map((m,i)=><article><svg aria-hidden='true' viewBox='0 0 190 130' width='190' fill='none' stroke='#504797' stroke-width='2.4' stroke-linecap='round'><circle cx='92' cy='65' r='56' fill='#edecfc' stroke='none'/><path d={art[i]}/><g stroke='#147b79' transform='rotate(-25 147 88)'><rect x='134' y='81' width='27' height='14' rx='7' fill='#b4eee2'/><path d='M161 88Q172 76 180 88M141 81L137 74M148 95L152 103'/></g></svg><h3><a href={'/'+m[2]}>{m[1].trim()} →</a></h3><p>{questions[i]}</p></article>)}</div></section>
 <section class='band'><div class='wrap'><h2>Recent publications</h2>{papers.slice(0,3).map(p=><article class='entry'><time datetime={p.date}>{month(p.date)}</time><div><h3><a href={p.link}>{p.title} ↗</a></h3>{p.authors.slice(0,3).join(', ')}{p.authors.length>3?', et al.':''}<em>{p.publisher}</em></div></article>)}<a href='/publications/'>All publications →</a></div></section>
-<section id='news' class='wrap'><h2>Lab news</h2>{news.map(n=><article class='entry'><time datetime={n.date}>{month(n.date)}</time><div>{n.text}</div></article>)}</section>
+<section class='wrap people'><img src={picnic} alt='Vuong Lab end-of-summer picnic, August 2026' loading='lazy'/><div><h2>Meet the lab</h2><a href='/team/'>Our people →</a><p><a href='/events/'>Lab life →</a></p></div></section>
+<section id='news' class='wrap'><h2>Lab news</h2>{news.map(n=><article class='entry'><time datetime={n.date}>{n.date}</time><div>{n.text}</div></article>)}<a href='/events/#news'>All news →</a></section>
 </Layout>
-<style>.microbes{color:#8dded7}.neural{color:#b9c3ff;display:inline-block;max-width:100%}</style>
+<style>section{font-family:'Source Sans 3 Variable',sans-serif}h1,h2,h3,.hero a{font-family:'DM Sans Variable',sans-serif}h1{font-weight:450}.microbes{color:#8dded7}.neural{color:#b9c3ff;display:inline-block;max-width:100%}.topics article h3{border:0}.topics a:not(:hover){text-decoration:none;color:var(--navy)}.people{display:grid;grid-template-columns:3fr 2fr;gap:6%;align-items:center;padding-top:4rem}.people img{width:100%;border-radius:1rem}.entry h3{font-size:clamp(1.2rem,2vw,1.55rem)}@media(max-width:44rem){.people{grid-template-columns:1fr;gap:2rem}}</style>
