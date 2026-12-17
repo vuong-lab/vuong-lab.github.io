@@ -1,0 +1,29 @@
+name: Browser checks
+on:
+  push:
+    branches: [astro-redesign]
+    paths: ['_astro-site/**', '_data/events.yaml', 'images/events/**', '.github/workflows/browser.yml']
+permissions: {contents: read}
+jobs:
+  gallery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v5
+        with: {node-version: '24'}
+      - run: |
+          mkdir images/events/browser-test
+          cp images/events/eosp2026.jpeg images/events/browser-test/cover.jpeg
+          cp images/events/eato.jpg images/events/browser-test/2.jpg
+          cp images/events/kinzo.jpg images/events/browser-test/10.jpg
+          printf '\n- name: Browser fixture\n  folder: images/events/browser-test\n  description: Fallback\n  captions: {cover.jpeg: Cover, 10.jpg: Last}\n' >> _data/events.yaml
+      - working-directory: _astro-site
+        run: |
+          npm install --no-save @playwright/test@1.56.1
+          npx playwright install --with-deps chromium
+          npm run build
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist &
+          curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:4173/events/ -o /dev/null
+          npx playwright test gallery.spec.mjs --reporter=list
