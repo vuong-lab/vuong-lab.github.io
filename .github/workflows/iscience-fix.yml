@@ -1,0 +1,55 @@
+name: Prepare iScience correction
+on:
+  push:
+    branches: [astro-redesign]
+    paths: [.github/workflows/iscience-fix.yml]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: pip install -r _cite/requirements.txt PyYAML
+      - run: |
+          import yaml, subprocess, sys
+          from pathlib import Path
+          s,c=map(Path,['_data/sources.yaml','_data/citations.yaml'])
+          a='doi:10.1016/j.isci.2025.112059'
+          b='doi:10.1016/j.isci.2024.111699'
+          x=s.read_text(); old=yaml.safe_load(c.read_text())
+          for rows in [old,yaml.safe_load(x)]:
+              assert [r['id'] for r in rows if r['id'] in (a,b)]==[a]
+          key='- id: '+a+'\n  image: images/iscience.svg'
+          assert x.count(key)==1
+          s.write_text(x.replace(key,key.replace(a,b)+'\n  date: 2024-12-27\n  extra-links:\n    - type: correction\n      link: https://doi.org/'+a[4:]+'\n      text: Published correction'))
+          subprocess.run([sys.executable,'_cite/cite.py'],check=True)
+          row,=[r for r in yaml.safe_load(c.read_text()) if r['id']==b]
+          assert 'Vuong' in str(row['authors']) and 'vagal activity' in row['title'].lower() and b[4:] in row['link']
+          assert str(row['date'])=='2024-12-27' and row['extra-links'][0]['link'].endswith(a[4:])
+          c.write_text('# DO NOT EDIT, GENERATED AUTOMATICALLY\n'+yaml.safe_dump([row if r['id']==a else r for r in old],sort_keys=False,allow_unicode=True))
+        shell: python
+      - working-directory: _astro-site
+        run: |
+          npm install
+          npm run build
+          grep -F 'Published correction' dist/publications/index.html >/dev/null
+      - uses: peter-evans/create-pull-request@v8
+        with:
+          base: astro-redesign
+          branch: redesign-iscience-111699
+          title: Use the original iScience article and link its correction
+          commit-message: Correct iScience source and regenerated citation
+          add-paths: |
+            _data/sources.yaml
+            _data/citations.yaml
