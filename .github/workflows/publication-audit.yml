@@ -2,20 +2,44 @@ name: Publication audit
 on:
   push:
     branches: [astro-redesign]
-    paths: [.github/workflows/publication-audit.yml, _cite/audit.py, _data/citations.yaml]
+    paths: [.github/workflows/publication-audit.yml, '_cite/**', '_data/**']
+  schedule:
+    - cron: '23 14 * * 3'
 permissions:
   contents: read
 jobs:
   audit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - run: python3 -m venv $RUNNER_TEMP/audit && $RUNNER_TEMP/audit/bin/pip install PyYAML==6.0.2
-      - run: $RUNNER_TEMP/audit/bin/python _cite/audit.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install -r _cite/requirements.txt PyYAML
+      - run: python _cite/audit.py
+      - uses: actions/upload-artifact@v6
         with:
           name: publication-audit
           path: audit.json
+      - run: python _cite/propose.py
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: npm install && npm run build && test -s dist/publications/index.html
+        working-directory: _astro-site
+      - uses: peter-evans/create-pull-request@v8
+        if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && hashFiles('eligible.txt') != ''
+        with:
+          branch: publication-discovery
+          title: Review newly discovered publications
+          commit-message: Propose new Manubot citations
+          body-path: eligible.txt
+          add-paths: |
+            _data/sources.yaml
+            _data/citations.yaml
