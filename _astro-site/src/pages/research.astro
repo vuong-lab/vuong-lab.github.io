@@ -2,7 +2,14 @@
 import Layout from '../Layout.astro';
 import {photo} from '../directory';
 import {readFileSync} from 'node:fs';
-const blocks=readFileSync('../research/index.md','utf8').split('## <i').slice(1).map(s=>({title:s.split('</i>')[1].split('\n')[0].trim(),body:s.split('{% capture text %}')[1].split('{% endcapture %}')[0].trim(),image:photo(s.split('image="')[1].split('"')[0]),id:s.split('link="research/#')[1].split('"')[0]}));
+const source=readFileSync('../research/index.md','utf8');
+const blocks=source.split('## <i').slice(1).map(s=>({title:s.split('</i>')[1].split('\n')[0].trim(),body:s.split('{% capture text %}')[1].split('{% endcapture %}')[0].trim(),image:photo(s.split('image="')[1].split('"')[0]),id:s.split('link="research/#')[1].split('"')[0]}));
+const funding=source.split('</i>Funding')[1];
+const logos=Array.from(funding.matchAll(/funder.html image="([^"]+)"/g));
 ---
-<Layout title='Research'><div class='hero'><div class='wrap'><h1>Research</h1><a href='/team/'>Meet the team →</a></div></div>{blocks.map(b=><section id={b.id} class='wrap'><h2>{b.title}</h2><img src={b.image} alt='' loading='lazy'/>{b.body.split(/\n\n+/).map(t=><p>{t}</p>)}</section>)}</Layout>
-<style>section{padding-block:3rem;border-bottom:1px solid #dde;display:flow-root}img{width:35%;float:right;margin:0 0 2rem 2rem}p{white-space:pre-line}@media(max-width:44rem){img{float:none;width:100%;margin:0}}</style>
+<Layout title='Research'>
+<div class='hero'><div class='wrap'><h1>Research</h1><a href='/team/'>Meet the team →</a></div></div>
+<div class='wrap'><div role='navigation' aria-label='Research projects' class='jump' id='projects'>{blocks.map((b,i)=><a href={'#'+b.id}><small>0{i+1} ↓</small>{b.title}</a>)}</div>
+{blocks.map((b,i)=><section id={b.id}><div><small>Project 0{i+1}</small><h2>{b.title}</h2><img src={b.image} alt='' loading='lazy'/></div><div>{b.body.split(/\n\n+/).map(t=><div><p>{t.split(/\n\d+\. /)[0]}</p>{/\n\d+\. /.test(t)&&<ol>{t.split(/\n\d+\. /).slice(1).map(q=><li>{q}</li>)}</ol>}</div>)}<a href='#projects'>All projects ↑</a></div></section>)}
+<section id='funding'><div><h2>Funding</h2><p>{funding.trim().split('\n')[0]}</p></div><div class='logos'>{logos.map((m,i)=><img src={photo(m[1])} alt={['NICHD','Sloan','Pew'][i]} loading='lazy'/>)}</div></section></div></Layout>
+<style>.hero{min-height:0;padding-block:4rem}.jump,section,.logos{display:grid;gap:clamp(2rem,5vw,5rem);align-items:start}.jump,.logos{grid-template-columns:repeat(3,1fr)}.jump{padding-block:3rem}.jump a,section a{color:#076862;font-weight:600;text-decoration:none}.jump a:hover,section a:hover{text-decoration:underline}small{display:block;color:#51498d;margin-bottom:.6rem}section{grid-template-columns:2fr 3fr;border-top:1px solid #d5dbe6;padding-block:clamp(3rem,6vw,6rem);scroll-margin-top:5rem}h2{font-size:clamp(1.8rem,3vw,2.6rem);line-height:1.16;margin:0 0 1.6rem;text-wrap:balance}img{width:100%;height:auto}.logos{gap:1rem;align-items:center}p,li{line-height:1.65;max-width:65ch}p{margin:0 0 1.25rem}ol{background:#f1f2fc;padding:1.3rem 1.4rem 1.3rem 2.8rem}li+li{margin-top:.8rem}li::marker{color:#51498d;font-weight:600}@media(max-width:50rem){section,.jump{grid-template-columns:1fr;gap:1.5rem}section>div:first-child img{max-width:26rem}.jump small{display:inline;margin-right:.7rem}}</style>

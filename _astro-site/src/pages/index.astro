@@ -1,17 +1,14 @@
 ---
 import Layout from '../Layout.astro';
-import '@fontsource-variable/dm-sans';
-import '@fontsource-variable/source-sans-3';
+import News from '../News.astro';
 import picnic from '../../../images/events/eosp2026.jpeg?url';
 import {papers} from '../papers';
-import {readFileSync,readdirSync} from 'node:fs';
-import {parse} from 'yaml';
+import {readFileSync} from 'node:fs';
 const read=(path:string)=>readFileSync('../'+path,'utf8');
 const [title,...intro]=read('index.md').split('# ')[1].split('[Read more]')[0].trim().split(/\n+/);
 const headline=title.split(/(maternal and early-life microbes|nervous system)/i);
 const projects=Array.from(read('research/index.md').matchAll(/## .*?<\/i>([^\n]+)[\s\S]*?link="(research\/#[^"]+)"/g));
 const questions=['How do microbes during pregnancy and early life shape the developing nervous system?','How do genes and environmental exposures interact with the microbiota to influence brain development?','What can the human microbiome tell us about neurological health and disease?'];
-const news=readdirSync('../_posts').filter(f=>f.endsWith('.md')).sort().reverse().flatMap(f=>{const [,meta,body]=read('_posts/'+f).split(/^---\s*$/m);return parse(meta)?.category==='news'?[{date:f.slice(0,10),text:body.trim().replace(/\[([^\]]+)\]\([^)]+\)/g,'$1')}]:[]}).slice(0,3);
 const month=(date:string)=>new Date(date).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
 ---
 <Layout title='Home'>
@@ -30,9 +27,9 @@ const month=(date:string)=>new Date(date).toLocaleDateString('en-US',{month:'sho
 </article>)}</div></section>
 <section class='band'><div class='wrap'><h2>Recent publications</h2>{papers.slice(0,3).map(p=><article class='entry'><time datetime={p.date}>{month(p.date)}</time><div><h3><a href={p.link}>{p.title} ↗</a></h3>{p.authors.slice(0,3).join(', ')}{p.authors.length>3?', et al.':''}<em>{p.publisher}</em></div></article>)}<a href='/publications/'>All publications →</a></div></section>
 <section class='wrap people'><img src={picnic} alt='Vuong Lab end-of-summer picnic, August 2026' loading='lazy'/><div><h2>Meet the lab</h2><a href='/team/'>Our people →</a><p><a href='/events/'>Lab life →</a></p></div></section>
-<section id='news' class='wrap'><h2>Lab news</h2>{news.map(n=><article class='entry'><time datetime={n.date}>{n.date}</time><div>{n.text}</div></article>)}<a href='/events/#news'>All news →</a></section>
+<section id='news' class='wrap'><h2>Lab news</h2><News limit={3}/><a href='/events/#news'>All news →</a></section>
 </Layout>
-<style>section{font-family:'Source Sans 3 Variable',sans-serif}h1,h2,h3,.hero a{font-family:'DM Sans Variable',sans-serif}h1{font-weight:450}.microbes{color:#8dded7}.neural{color:#b9c3ff;display:inline-block;max-width:100%}.topics article h3{border:0}.topics a:not(:hover){text-decoration:none;color:var(--navy)}.people{display:grid;grid-template-columns:3fr 2fr;gap:6%;align-items:center;padding-top:4rem}.people img{width:100%;border-radius:1rem}.entry h3{font-size:clamp(1.2rem,2vw,1.55rem)}@media(max-width:44rem){.people{grid-template-columns:1fr;gap:2rem}}
+<style>section{font-family:'Source Sans 3 Variable',sans-serif}h1,h2,h3,.hero a{font-family:'DM Sans Variable',sans-serif}h1{font-weight:450}.microbes{color:#8dded7}.neural{color:#b9c3ff;display:inline-block;max-width:100%}.people{display:grid;grid-template-columns:3fr 2fr;gap:6%;align-items:center;padding-top:4rem}.people img{width:100%;border-radius:1rem}.entry h3{font-size:clamp(1.2rem,2vw,1.55rem)}@media(max-width:44rem){.people{grid-template-columns:1fr;gap:2rem}}
 #research{background:#fffdf9;box-shadow:0 0 0 100vmax #fffdf9;clip-path:inset(0 -100vmax);padding-block:clamp(2rem,5vw,5rem)}
 #research h2{font-size:clamp(2rem,4vw,3rem);font-weight:500;border-bottom:1px solid #d7dfe3;padding-bottom:1rem;margin:0 0 1.5rem}
 .lead,.themes{display:grid;gap:2rem}.lead{gap:1rem}
