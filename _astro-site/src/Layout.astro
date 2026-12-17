@@ -7,7 +7,7 @@ const {title}=Astro.props;
 const links=['research','team','publications','events','values','contact'];
 ---
 <!doctype html><html lang='en'><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width,initial-scale=1'/><title>{title} | Vuong Lab</title></head><body id='top'><a class='skip' href='#content'>Skip to content</a><header><div class='wrap'><strong><a href='/' class='brand'>Vuong <span>Lab</span></a></strong><nav aria-label='Primary'><button hidden aria-controls='links' aria-expanded='false'>Menu</button><div id='links'>{links.map((slug,i)=><a aria-current={Astro.url.pathname.split('/')[1]===slug?'page':undefined} href={'/'+slug+'/'}>{['Research','People','Publications','Lab Life','Values','Contact'][i]}</a>)}</div></nav></div></header><main id='content' tabindex='-1' class:list={{editorial:['Lab Life','Values','Contact'].includes(title)}}><slot/></main><footer id='contact'><div class='wrap footprint'>
-<div><a class='brand' href='/'>Vuong <span>Lab</span></a><p>University of Minnesota</p></div>
+<div><a class='brand' href='/'>Vuong <span>Lab</span></a><p>University of Minnesota</p><a href='https://docs.google.com/document/d/1vGHidvKzlZeO-mruKlXK0M8EJ84HmnNdSfRjMWIJcwM/edit'>Vuong Lab member onboarding ↗</a></div>
 <div role='navigation' aria-label='Footer' class='directory'>{links.map((slug,i)=><a href={'/'+slug+'/'}>{['Research','People','Publications','Lab Life','Values','Contact'][i]}</a>)}</div>
 <div><a href='mailto:hevuong@umn.edu'>hevuong@umn.edu</a><a class='back' href='#top'>Back to top ↑</a></div>
 </div></footer>
