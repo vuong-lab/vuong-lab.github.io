@@ -1,0 +1,21 @@
+---
+import '../styles/site.css';
+import {papers} from '../papers';
+const month = new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
+---
+<!doctype html><html lang='en'><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width, initial-scale=1'/><title>Publications | Vuong Lab</title></head><body>
+<header><div class='wrap'><a href='/'>Vuong Lab</a><a href='mailto:hevuong@umn.edu'>Contact</a></div></header>
+<main><div class='hero'><div class='wrap'><h1>Publications</h1></div></div>
+<div class='wrap'><label hidden id='filter'>Search by title, author, journal or year<input type='search'/></label><p role='status'>{papers.length} publications</p>
+{papers.map(p=><article><time datetime={p.date}>{month.format(new Date(p.date))}</time><div><h2><a href={p.link}>{p.title} ↗</a></h2>{p.authors.length>0 && <p>{p.authors.join(', ')}</p>}<em>{p.publisher.replaceAll('&amp;','&')}</em><div>{p['extra-links']?.map(x=><a class='extra' href={x.link}>{x.text}</a>)}</div></div></article>)}
+</div></main></body></html>
+<script>
+const filter=document.querySelector('#filter')!;
+filter.removeAttribute('hidden');
+const input=filter.querySelector('input')!;
+const rows=Array.from(document.querySelectorAll('article'));
+input.oninput=()=>{let n=0;for(const row of rows){row.hidden=!row.textContent?.toLowerCase().includes(input.value.trim().toLowerCase());if(!row.hidden)n++}document.querySelector('[role=status]')!.textContent=n===1?'1 publication':`${n} publications`};
+</script>
+<style>
+label:not([hidden]){display:block;margin-top:2rem}input{display:block;box-sizing:border-box;width:min(100%,36rem);font:inherit;padding:.5rem;border:1px solid #727598;border-radius:.4rem}article:not([hidden]){display:grid;grid-template-columns:7rem 1fr;border-top:1px solid #d6d8e8;padding:2rem 0}h2{font-size:1.35rem;line-height:1.35;margin:0}article a,article a:hover{color:var(--navy)}h2 a{text-decoration:none}h2 a:hover{text-decoration:underline}article p{color:#52586a;margin:.5rem 0}em,time{color:#504797}.extra{display:inline-block;margin:.6rem 1rem 0 0}@media(max-width:44rem){article:not([hidden]){grid-template-columns:1fr;gap:.6rem}}
+</style>
