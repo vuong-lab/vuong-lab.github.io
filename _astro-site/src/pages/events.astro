@@ -4,32 +4,45 @@ import News from '../News.astro';
 import {readFileSync} from 'node:fs';
 import {parse} from 'yaml';
 const events=parse(readFileSync('../_data/events.yaml','utf8'));
-const photos=import.meta.glob('../../../images/events/*',{query:'?url',import:'default',eager:true});
+const files=import.meta.glob('../../../images/events/**/*',{query:'?url',import:'default',eager:true}) as Record<string,string>;
+const albums=events.map(e=>{
+ const dir='../../../'+String(e.folder).replace(/\/+$/,'')+'/';
+ const keys=e.folder?Object.keys(files).filter(k=>k.startsWith(dir)&&!k.slice(dir.length).includes('/')&&/\.(jpe?g|png|webp|avif|gif)$/i.test(k)).sort((a,b)=>Number(/\/cover\./i.test(b))-Number(/\/cover\./i.test(a))||a.localeCompare(b,'en',{numeric:true})):['../../../'+e.image];
+ if(!keys.length||!files[keys[0]])throw Error('Missing photos: '+e.name);
+ return keys.map(k=>({src:files[k],text:e.captions?.[k.split('/').pop()]||e.description||e.name}));
+});
 ---
 <Layout title='Lab Life'>
 <div class='hero'><div class='wrap'><h1>Lab Life</h1><a href='#photos'>Photos ↓</a> <a href='#news'>Lab news ↓</a></div></div>
 <div class='life'><div class='wrap'>
-<section id='photos' aria-label='Lab photos'>{events.map((e,i)=><figure><a href={photos['../../../'+e.image] as string} aria-label={'Enlarge: '+e.description}><img src={photos['../../../'+e.image] as string} alt={e.name} loading={i===0?'eager':'lazy'}/></a><figcaption>{e.description}</figcaption></figure>)}</section>
+<section id='photos' aria-label='Lab photos'>{events.map((e,i)=><figure><a href={albums[i][0].src} data-title={e.name} data-album={JSON.stringify(albums[i])}><img src={albums[i][0].src} alt={e.name} loading={i?'lazy':'eager'}/>{albums[i].length>1&&<span><svg width='18' height='18' viewBox='0 0 20 20' fill='none' stroke='currentColor' aria-hidden='true'><rect x='5' y='3' width='13' height='11' rx='2'/><path d='M2 6v11h13'/></svg>{albums[i].length} photos</span>}</a><figcaption>{e.description}</figcaption></figure>)}</section>
 <section id='news'><h2>Lab news</h2><a href='#photos'>Back to photos ↑</a><News /></section>
 </div></div>
-<dialog aria-label='Lab photos'><form method='dialog'><button>Close ×</button></form><img alt=''/><p aria-live='polite'></p><button id='prev'>← Previous</button><button id='next'>Next →</button></dialog>
+<dialog id='album' aria-labelledby='albumTitle'><form method='dialog'><strong id='albumTitle'></strong><button>Close ×</button></form><img alt=''/><p aria-live='polite'></p><div id='controls'><button id='prev'>← Previous</button><button id='next'>Next →</button><div id='strip'></div></div></dialog>
 </Layout>
 <script>
-const viewer=document.querySelector<HTMLDialogElement>('dialog')!;
-const links=Array.from(document.querySelectorAll<HTMLAnchorElement>('#photos a'));
-let current=0;
+const d=document.querySelector<HTMLDialogElement>('#album')!, image=d.querySelector('img')!,strip=d.querySelector<HTMLElement>('#strip')!;
+let items:{src:string,text:string}[]=[],n=0,start=0;
 function show(i:number){
- current=(i+links.length)%links.length;
- const a=links[current],img=viewer.querySelector('img')!;
- img.src=a.href;img.alt=a.querySelector('img')!.alt;
- viewer.querySelector('p')!.textContent=`${current+1} / ${links.length} · ${a.nextElementSibling?.textContent}`;
+ n=(i+items.length)%items.length;
+ image.src=items[n].src;image.alt=items[n].text;
+ d.querySelector('p')!.textContent=(items.length>1?`${n+1} of ${items.length} · `:'')+items[n].text;
+ Array.from(strip.children).forEach((b,j)=>b.setAttribute('aria-current',String(j===n)));
+ strip.children[n]?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
-if(viewer.showModal)links.forEach((a,i)=>a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();show(i);viewer.showModal()});
-viewer.querySelector('#prev')!.addEventListener('click',()=>show(current-1));
-viewer.querySelector('#next')!.addEventListener('click',()=>show(current+1));
-viewer.onkeydown=e=>{if(e.key==='ArrowRight')show(current+1);if(e.key==='ArrowLeft')show(current-1)};
+if(typeof d.showModal==='function')document.querySelectorAll<HTMLAnchorElement>('#photos a').forEach(a=>a.onclick=e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();items=JSON.parse(a.dataset.album!);d.querySelector('strong')!.textContent=a.dataset.title!;
+ d.querySelector<HTMLElement>('#controls')!.hidden=items.length===1;strip.replaceChildren();
+ if(items.length>1)items.forEach((item,i)=>{const b=document.createElement('button'),t=new Image();t.alt='';t.loading='lazy';t.src=item.src;b.setAttribute('aria-label',`Photo ${i+1}: ${item.text}`);b.append(t);b.onclick=()=>show(i);strip.append(b)});
+ d.showModal();show(0);
+});
+d.querySelector('#prev')!.addEventListener('click',()=>show(n-1));d.querySelector('#next')!.addEventListener('click',()=>show(n+1));
+d.onkeydown=e=>{if(e.key==='ArrowRight')show(n+1);if(e.key==='ArrowLeft')show(n-1)};
+d.onclick=e=>{const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()};
+image.ontouchstart=e=>start=e.touches[0].clientX;image.ontouchend=e=>{const dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>50)show(n-Math.sign(dx))};
 </script>
 <style>
-.hero{padding-block:4rem}.hero a{margin-right:2rem}.life{background:#fffdf9}.life .wrap{padding-block:0}#photos{display:grid;grid-template-columns:repeat(6,1fr);gap:2rem 1.5rem;padding-block:3rem}figure{grid-column:span 3;margin:0;min-width:0}figure:first-child{grid-column:1/-1}figure:nth-child(n+6){grid-column:span 2}figure a{display:block;cursor:zoom-in}figure img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:.65rem}figure:first-child img{aspect-ratio:auto;max-height:70vh;object-fit:contain}figcaption{margin-top:.6rem;color:#454e68}#news{border-top:1px solid #ced4e1}#news>a{display:inline-block;color:#076862;margin-bottom:1.4rem}dialog{background:#101933;color:white;border:0;border-radius:.6rem;text-align:center;width:min(88vw,65rem);padding:1rem}dialog::backdrop{background:#09152fe8}dialog img{display:block;width:100%;height:62vh;object-fit:contain}dialog p{margin:1rem auto}form{text-align:right;margin-bottom:.5rem}button{font:inherit;color:#8dded7;background:none;border:0;cursor:pointer;padding:.5rem .8rem}button:hover{text-decoration:underline}
-@media(max-width:48rem){#photos{grid-template-columns:1fr}#photos figure{grid-column:1}figure img{aspect-ratio:auto}dialog img{height:50vh}}
+.hero{padding-block:4rem}.hero a{margin-right:2rem}.life{background:#fffdf9}.life .wrap{padding-block:0}#photos{display:grid;grid-template-columns:repeat(6,1fr);gap:2rem 1.5rem;padding-block:3rem}figure{grid-column:span 3;margin:0;min-width:0}figure:first-child{grid-column:1/-1}figure:nth-child(n+6){grid-column:span 2}figure a{display:block;position:relative;cursor:zoom-in}figure span{position:absolute;bottom:.75rem;right:.75rem;background:#09152fdb;color:white;display:flex;align-items:center;gap:.4rem;padding:.25rem .6rem;border-radius:.4rem;font-size:.85rem}figure img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:.65rem}figure:first-child img{aspect-ratio:auto;max-height:70vh;object-fit:contain}figcaption{margin-top:.6rem;color:#454e68}#news{border-top:1px solid #ced4e1}#news>a{display:inline-block;color:#076862;margin-bottom:1.4rem}dialog{background:#101933;color:white;border:0;border-radius:.6rem;text-align:center;width:min(88vw,65rem);padding:1rem}dialog::backdrop{background:#09152fe8}dialog>img{display:block;width:100%;height:54dvh;object-fit:contain;touch-action:pan-y pinch-zoom}dialog p{margin:.5rem auto}form{display:flex;align-items:center;justify-content:space-between}dialog :global(button){font:inherit;color:#8dded7;background:none;border:0;cursor:pointer;padding:.5rem}button:hover{text-decoration:underline}#strip{display:flex;overflow:auto;gap:.4rem;padding:.3rem}#strip :global(button){padding:0;border:2px solid transparent}#strip :global(button[aria-current=true]){border-color:#8dded7}#strip :global(img){display:block;width:4rem;height:3rem;object-fit:cover}
+@media(max-width:48rem){#photos{grid-template-columns:1fr}#photos figure{grid-column:1}figure img{aspect-ratio:auto}dialog>img{height:44dvh}}
 </style>
