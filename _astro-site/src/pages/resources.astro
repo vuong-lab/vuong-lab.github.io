@@ -1,0 +1,16 @@
+---
+import Layout from '../Layout.astro';
+import {photo} from '../directory';
+import {readFileSync} from 'node:fs';
+import {parse} from 'yaml';
+const projects=parse(readFileSync('../_data/projects.yaml','utf8'));
+const groups=[['dataset','Datasets'],['protocol','Protocols'],['more','More']];
+---
+<Layout title='Resources'>
+<div class='hero'><div class='wrap'><h1>Resources</h1><a href='#more'>More ↓</a></div></div>
+<div class='wrap resources'>{groups.map(([id,title])=>{
+ const rows=projects.filter(p=>p.group===id);
+ return <section id={id}><h2>{title}</h2>{rows.length===0?<p>Coming soon!</p>:rows.map(p=><article>{p.image&&<img src={photo(p.image)} alt=''/ >}<div><h3><a href={p.link}>{p.title} ↗</a></h3><p>{p.description}</p></div></article>)}</section>
+})}</div>
+</Layout>
+<style>.resources{padding-block:3rem}section{padding-block:2rem;border-top:1px solid #cedad9}article{display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap}article div{flex:1 1 16rem;overflow-wrap:anywhere}img{width:6rem}article a{color:#086862}p{margin:.5rem 0}</style>
