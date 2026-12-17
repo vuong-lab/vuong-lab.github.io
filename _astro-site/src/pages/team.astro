@@ -1,0 +1,8 @@
+---
+import Layout from '../Layout.astro';
+import {team} from '../directory';
+---
+<Layout title='People'><div class='hero'><div class='wrap'><h1>People</h1></div></div>
+{['Principal investigator','Current members','Lab alumni'].map(group=><section class='wrap'><h2>{group}</h2><div class='grid'>{team.filter(p=>p.section===group).map(p=><a href={'/members/'+p.slug+'/'}><img src={p.portrait} alt='' loading='lazy'/><strong>{p.name}</strong><br/>{p.description}</a>)}</div></section>)}
+<section class='wrap' id='join'><h2>Interested in joining?</h2><a href='mailto:hevuong@umn.edu'>Contact Dr. Vuong →</a></section></Layout>
+<style>section{padding-block:3rem}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr));gap:2rem}img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:.75rem;display:block;margin-bottom:.8rem}a,a:hover{color:var(--navy)}.grid a:not(:hover){text-decoration:none}</style>

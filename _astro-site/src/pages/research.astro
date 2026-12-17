@@ -1,0 +1,8 @@
+---
+import Layout from '../Layout.astro';
+import {photo} from '../directory';
+import {readFileSync} from 'node:fs';
+const blocks=readFileSync('../research/index.md','utf8').split('## <i').slice(1).map(s=>({title:s.split('</i>')[1].split('\n')[0].trim(),body:s.split('{% capture text %}')[1].split('{% endcapture %}')[0].trim(),image:photo(s.split('image="')[1].split('"')[0]),id:s.split('link="research/#')[1].split('"')[0]}));
+---
+<Layout title='Research'><div class='hero'><div class='wrap'><h1>Research</h1><a href='/team/'>Meet the team →</a></div></div>{blocks.map(b=><section id={b.id} class='wrap'><h2>{b.title}</h2><img src={b.image} alt='' loading='lazy'/>{b.body.split(/\n\n+/).map(t=><p>{t}</p>)}</section>)}</Layout>
+<style>section{padding-block:3rem;border-bottom:1px solid #dde;display:flow-root}img{width:35%;float:right;margin:0 0 2rem 2rem}p{white-space:pre-line}@media(max-width:44rem){img{float:none;width:100%;margin:0}}</style>

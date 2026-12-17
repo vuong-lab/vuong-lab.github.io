@@ -4,7 +4,7 @@ import './styles/layout.css';
 const {title}=Astro.props;
 ---
 <!doctype html><html lang='en'><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width,initial-scale=1'/><title>{title} | Vuong Lab</title></head><body>
-<header><div class='wrap'><strong><a href='/'>Vuong Lab</a></strong><nav><button hidden aria-controls='links' aria-expanded='false'>Menu</button><div id='links'><a href='/#research'>Research</a><a href='/publications/'>Publications</a><a href='/#news'>Lab news</a><a href='#contact'>Contact</a></div></nav></div></header>
+<header><div class='wrap'><strong><a href='/'>Vuong Lab</a></strong><nav><button hidden aria-controls='links' aria-expanded='false'>Menu</button><div id='links'><a href='/research/'>Research</a><a href='/team/'>People</a><a href='/publications/'>Publications</a><a href='/#news'>Lab news</a><a href='#contact'>Contact</a></div></nav></div></header>
 <main><slot/></main><footer id='contact'><div class='wrap'><strong>Vuong Lab</strong>University of Minnesota<a href='mailto:hevuong@umn.edu'>hevuong@umn.edu</a></div></footer>
 <script>
 const button=document.querySelector('nav button')!;

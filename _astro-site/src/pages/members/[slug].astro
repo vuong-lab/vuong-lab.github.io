@@ -1,0 +1,11 @@
+---
+import Layout from '../../Layout.astro';
+import {team} from '../../directory';
+import {papers} from '../../papers';
+export function getStaticPaths(){return team.map(p=>({params:{slug:p.slug},props:{p}}))}
+const {p}=Astro.props;
+const names=new Set([p.name,...(p.aliases||[])]);
+const works=papers.filter(w=>w.authors.some(a=>names.has(a)));
+---
+<Layout title={p.name}><section class='wrap'><a href='/team/'>← People</a><h1>{p.name}</h1><img src={p.portrait} alt=''/><h2>{p.description||p.section}</h2><p>{p.bio}</p>{p.links?.email && <a href={'mailto:'+p.links.email}>{p.links.email}</a>}{works.length>0 && <div><h2>Publications</h2>{works.map(w=><p><a href={w.link}>{w.title}</a> · {w.date.slice(0,4)}</p>)}</div>}</section></Layout>
+<style>section{padding-block:4rem}img{width:min(100%,18rem);border-radius:.8rem}a,a:hover{color:#49428c}h1,h2{margin-top:1rem}p{white-space:pre-line}</style>
