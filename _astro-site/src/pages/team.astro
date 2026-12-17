@@ -1,8 +1,12 @@
 ---
 import Layout from '../Layout.astro';
 import {team} from '../directory';
+const groups=['Principal investigator','Current members','Lab alumni'];
 ---
 <Layout title='People'><div class='hero'><div class='wrap'><h1>People</h1></div></div>
-{['Principal investigator','Current members','Lab alumni'].map(group=><section class='wrap'><h2>{group}</h2><div class='grid'>{team.filter(p=>p.section===group).map(p=><a href={'/members/'+p.slug+'/'}><img src={p.portrait} alt='' loading='lazy'/><strong>{p.name}</strong><br/>{p.description}</a>)}</div></section>)}
+{groups.map((group,i)=><section class='wrap' class:list={{pi:i===0,past:i===2}}><h2>{group}</h2><div class='grid'>{team.filter(p=>p.section===group).map(p=><a href={'/members/'+p.slug+'/'}><img class:list={{gray:p.group==='past'}} src={p.portrait} alt='' loading={i===0?'eager':'lazy'}/><div><h3>{p.name}</h3>{p.description}{i===0&&p.bio&&<p>{p.bio.split(/\n\s*\n/)[0]}</p>}<span>View profile →</span></div></a>)}</div></section>)}
 <section class='wrap' id='join'><h2>Interested in joining?</h2><a href='mailto:hevuong@umn.edu'>Contact Dr. Vuong →</a></section></Layout>
-<style>section{padding-block:3rem}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr));gap:2rem}img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:.75rem;display:block;margin-bottom:.8rem}a,a:hover{color:var(--navy)}.grid a:not(:hover){text-decoration:none}</style>
+<style>
+.hero{min-height:0;padding-block:3rem}.hero h1{margin:0;font-size:clamp(3rem,6vw,5rem)}section{padding-block:clamp(2rem,5vw,5rem)}section+section{border-top:1px solid #d5dbe6}h2{font-size:clamp(1.8rem,4vw,2.7rem);font-weight:500}h3{color:var(--navy);font-size:1.4rem;margin:.9rem 0 .25rem}.grid{display:grid;gap:2.5rem;grid-template-columns:repeat(3,minmax(0,1fr))}.grid a{color:#465268;text-decoration:none;overflow-wrap:anywhere}.grid img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;border-radius:.6rem}.gray{filter:grayscale(100%)}span,#join a{display:block;color:#076c66;margin-top:.7rem;font-weight:600}a:is(:hover,:focus-visible) span{text-decoration:underline}.pi .grid{grid-template-columns:1fr}.pi a,.past a{display:grid;grid-template-columns:32% 1fr;gap:6%;align-items:center}.pi h3{font-size:clamp(2rem,4vw,3rem);margin:0}.pi p{max-width:60ch;line-height:1.65}.past .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.past a{grid-template-columns:6rem 1fr;gap:1.2rem}.past h3{margin:0;font-size:1.18rem;color:#404857}.past span{color:#505966}
+@media(max-width:55rem){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.past .grid{grid-template-columns:1fr}}@media(max-width:37rem){.grid,.pi a{grid-template-columns:1fr;gap:1.5rem}}
+</style>
