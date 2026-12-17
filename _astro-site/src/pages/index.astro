@@ -1,10 +1,20 @@
 ---
-import '../styles/site.css';
-const title = 'Decoding maternal and early-life microbes in nervous system development and function, and behavior';
+import Layout from '../Layout.astro';
+import {papers} from '../papers';
+import {readFileSync,readdirSync} from 'node:fs';
+import {parse} from 'yaml';
+const read=(path:string)=>readFileSync('../'+path,'utf8');
+const [title,...intro]=read('index.md').split('# ')[1].split('[Read more]')[0].trim().split(/\n+/);
+const projects=Array.from(read('research/index.md').matchAll(/## .*?<\/i>([^\n]+)/g),m=>m[1].trim());
+const news=readdirSync('../_posts').filter(f=>f.endsWith('.md')).sort().reverse().flatMap(f=>{
+ const [,meta,body]=read('_posts/'+f).split(/^---\s*$/m);
+ return parse(meta)?.category==='news'?[{date:f.slice(0,10),text:body.trim().replace(/\[([^\]]+)\]\([^)]+\)/g,'$1')}]:[];
+}).slice(0,3);
+const month=(date:string)=>new Date(date).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
 ---
-<!doctype html>
-<html lang='en'><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width, initial-scale=1'/><title>Vuong Lab | University of Minnesota</title><meta name='description' content={title}/></head>
-<body><header><div class='wrap'><strong>Vuong Lab</strong><a href='#contact'>Contact</a></div></header>
-<main><section class='hero'><div class='wrap'><p>University of Minnesota</p><h1>{title}</h1><a href='#research'>Explore our research ↓</a></div></section>
-<section class='wrap' id='research'><h2>Our research</h2><p>The trillions of microbes in and on our bodies impact numerous aspects of our physiology. There are several studies that link gut microbiota to neurobiology and behavior. Our lab aims to dissect the role of microbes in the development of the nervous system, neural circuit function, and behaviors in health and neurological disorders. We will use interdisciplinary approaches to identify and characterize the mechanisms of interaction between microbes and host neural cells.</p><p>We use a longitudinal approach to track and investigate direct and long-term effects of microbially-derived molecules on brain development <em>in utero</em>, in early postnatal, and adult neural circuits. We aim to leverage the microbiome for diagnoses and therapeutic potential in neurodevelopmental disorders.</p></section></main>
-<footer id='contact'><div class='wrap'><strong>Vuong Lab</strong><a href='mailto:hevuong@umn.edu'>hevuong@umn.edu</a></div></footer></body></html>
+<Layout title='Home'>
+<section class='hero'><div class='wrap'><p>University of Minnesota</p><h1>{title}</h1><a href='#research'>Explore our research ↓</a></div></section>
+<section id='research' class='wrap'><h2>Our research</h2>{intro.map(p=><p>{p.replace('_in utero_','in utero')}</p>)}<div class='topics'>{projects.map(t=><h3>{t}</h3>)}</div></section>
+<section class='band'><div class='wrap'><h2>Recent publications</h2>{papers.slice(0,3).map(p=><article class='entry'><time datetime={p.date}>{month(p.date)}</time><div><h3><a href={p.link}>{p.title} ↗</a></h3>{p.authors.slice(0,3).join(', ')}{p.authors.length>3?', et al.':''}<em>{p.publisher}</em></div></article>)}<a href='/publications/'>All publications →</a></div></section>
+<section id='news' class='wrap'><h2>Lab news</h2>{news.map(n=><article class='entry'><time datetime={n.date}>{month(n.date)}</time><div>{n.text}</div></article>)}</section>
+</Layout>
