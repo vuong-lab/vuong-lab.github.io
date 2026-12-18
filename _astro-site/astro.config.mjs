@@ -1,5 +1,5 @@
 import {defineConfig} from 'astro/config';
-import {readFileSync as read,writeFileSync as write,readdirSync,copyFileSync} from 'node:fs';
+import {readFileSync as read,writeFileSync as write,readdirSync} from 'node:fs';
 import {parse} from 'yaml';
 const site='https://vuong.science/';
 const text={
@@ -13,7 +13,6 @@ const text={
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 function build({dir}){
  const urls=[];
- copyFileSync(new URL('../images/events/eosp2026.jpeg',import.meta.url),new URL('lab-preview.jpeg',dir));
  for(const file of readdirSync(dir,{recursive:true}).sort()){
   if(!file.endsWith('.html'))continue;
   const dest=new URL(file.replaceAll('\\','/'),dir),html=read(dest,'utf8');
