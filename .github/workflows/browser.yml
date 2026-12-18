@@ -2,7 +2,6 @@ name: Browser checks
 on:
   push:
     branches: [astro-redesign]
-    paths: ['_astro-site/**', '_data/**', '_members/**', '_posts/**', 'images/**', '.github/workflows/browser.yml']
 permissions: {contents: read}
 jobs:
   browser:
@@ -13,22 +12,18 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-node@v5
         with: {node-version: '24'}
-      - name: Clean production build and inventory
-        working-directory: _astro-site
-        run: |
-          npm install
+      - run: |
+          npm ci
           npm run build
           python3 trace_images.py clean
-      - name: Create temporary gallery
-        run: |
-          mkdir images/events/browser-test
-          cp images/events/eosp2026.jpeg images/events/browser-test/cover.jpeg
-          cp images/events/eato.jpg images/events/browser-test/2.jpg
-          cp images/events/kinzo.jpg images/events/browser-test/10.jpg
-          printf '\n- name: Browser fixture\n  folder: images/events/browser-test\n  description: Fallback\n  captions: {cover.jpeg: Cover, 10.jpg: Last}\n' >> _data/events.yaml
-      - name: Isolated gallery build and browser tests
-        working-directory: _astro-site
-        run: |
+      - run: |
+          d=src/assets/images/events
+          mkdir "$d/browser-test"
+          cp "$d/eosp2026.jpeg" "$d/browser-test/cover.jpeg"
+          cp "$d/eato.jpg" "$d/browser-test/2.jpg"
+          cp "$d/kinzo.jpg" "$d/browser-test/10.jpg"
+          printf '\n- name: Browser fixture\n  folder: images/events/browser-test\n  description: Fallback\n  captions: {cover.jpeg: Cover, 10.jpg: Last}\n' >> src/data/events.yaml
+      - run: |
           mv dist "$RUNNER_TEMP/clean-dist"
           npm install --no-save @playwright/test@1.56.1 axe-core@4.10.3
           npx playwright install --with-deps chromium
