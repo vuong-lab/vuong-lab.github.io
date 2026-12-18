@@ -1,0 +1,3 @@
+# Release and recovery
+Record live source and output commits, Pages settings and last successful run. Back up output and test restoration offline. Stop unless release uses root dist/ and no legacy publisher can overwrite it. From root run npm ci, npm run build and npm run preview. Check mobile, Safari, keyboard, screen reader, zoom and old links. Require explicit approval before merging and deploying the tested commit. Run the approved manual release once on main, verify and record it.
+Rollback: pause releases, restore known-good output and Pages settings, verify live pages and review the source fix or revert.

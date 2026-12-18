@@ -1,0 +1,31 @@
+name: Retire nested copy
+on:
+  push:
+    branches: [astro-redesign]
+    paths: [.github/workflows/retire-copy.yml]
+permissions: {contents: write}
+jobs:
+  cleanup:
+    if: github.event.before == 'f62f2f94b741f5ef3c50c6c463c1b1da9deb8b9a'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v5
+        with: {node-version: '24'}
+      - shell: bash
+        run: |
+          set -euo pipefail
+          git rm .github/workflows/{stage-root,standalone-check,isolation-audit}.yml
+          git grep -n _astro-site -- .github/workflows ':(exclude).github/workflows/retire-copy.yml' || test $? = 1
+          git ls-files -z _astro-site/ | while read -r -d '' f; do test -f "${f#_astro-site/}" || { echo "Missing: $f"; exit 1; }; done
+          npm ci && npm run build
+          mv dist "$RUNNER_TEMP/before"
+          git rm -qr _astro-site
+          npm run build
+          python3 tests/migration/check.py "$RUNNER_TEMP/before" dist
+          diff -qr "$RUNNER_TEMP/before" dist
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Remove nested Astro copy and spent checks'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/astro-redesign
