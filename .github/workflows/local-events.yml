@@ -1,0 +1,35 @@
+name: Local events
+on:
+  push:
+    branches: [astro-redesign]
+    paths: [.github/workflows/local-events.yml]
+permissions: {contents: write}
+jobs:
+  migrate:
+    if: github.event.before == 'eb3c8dcfcfc24e877f3921d996ecf7c38ea53e95'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v5
+        with: {node-version: '24'}
+      - working-directory: _astro-site
+        run: |
+          npm ci
+          npm run build
+          mv dist "$RUNNER_TEMP/before"
+          mkdir -p src/assets/images
+          test ! -e src/assets/images/events
+          test ! -e src/data/events.yaml
+          cp -R ../images/events src/assets/images/
+          cp ../_data/events.yaml src/data/
+          sed -i 's|\.\./\.\./\.\./|../assets/|g;s|\.\./_data/events.yaml|./src/data/events.yaml|g' src/pages/events.astro
+          sed -i 's|\.\./\.\./\.\./images/events/|../assets/images/events/|g' src/pages/index.astro
+          npm run build
+          python3 ../tests/migration/check.py "$RUNNER_TEMP/before" dist
+          diff -qr ../images/events src/assets/images/events
+          git add src/assets/images/events src/data/events.yaml src/pages/{events,index}.astro
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Load event albums from Astro-local assets and data'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/astro-redesign
