@@ -3,7 +3,7 @@ from urllib.parse import unquote
 from html import unescape
 import os,sys
 root=Path(__file__).resolve().parent/'dist'
-source=root.parent.parent/'images'
+source=root.parent/"src/assets"/'images'
 verify=sys.argv[1:]==['verify']
 legacy='welcome.png sloan.png pewcc.png masonic.png midb.jfif peds.jpeg nichdSquare.jpg MoD.svg'.split()
 reviewed='west.B5C_JMqq.jpg banner.CLjcuv7P.jpeg simpleLogo.BfUGI1Iz.png east.D-SG55vh.jpg logo.B8vxvgDj.jpeg'.split()
