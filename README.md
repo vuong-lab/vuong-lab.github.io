@@ -10,3 +10,16 @@ Edit Astro sources in `src/` and static files in `public/`. Citation inputs live
 Review all 62 HTML destinations, redirects, feeds, sitemap, browser and accessibility checks before release. Merging and deploying require separate explicit approval.
 
 Originally based on [Lab Website Template](https://greene-lab.gitbook.io/lab-website-template-docs).
+
+## Repository layout
+
+- `src/`: pages, content, data, styles and source images.
+- `public/`: files served unchanged.
+- `scripts/build/`: output processing, feed and historical URLs.
+- `scripts/audit/`: validation, link and image reports.
+- `scripts/citations/`: publication automation.
+- `tests/browser/`: browser, accessibility and reflow specs.
+- `tests/migration/`: baseline and regression checks.
+- `docs/`: editing, maintenance and release guides.
+
+Run commands from the repository root.

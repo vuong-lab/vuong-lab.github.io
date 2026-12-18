@@ -2,7 +2,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urljoin,urlsplit,unquote
 import json,xml.etree.ElementTree as ET
-root=Path(__file__).resolve().parent/'dist'
+root=Path.cwd()/'dist'
 base='https://vuong.science/'
 errors=[]; external=set(); pages={}; expected=set(); albums=[]
 class Page(HTMLParser):

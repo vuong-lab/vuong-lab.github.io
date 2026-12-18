@@ -2,7 +2,7 @@ from pathlib import Path
 from urllib.parse import unquote
 from html import unescape
 import os,sys
-root=Path(__file__).resolve().parent/'dist'
+root=Path.cwd()/'dist'
 source=root.parent/"src/assets"/'images'
 verify=sys.argv[1:]==['verify']
 legacy='welcome.png sloan.png pewcc.png masonic.png midb.jfif peds.jpeg nichdSquare.jpg MoD.svg'.split()
