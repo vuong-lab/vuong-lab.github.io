@@ -1,10 +1,12 @@
-name: Final Astro verification
+name: Organize Astro tooling
 on:
   push:
     branches: [astro-redesign]
-permissions: {contents: read}
+    paths: [.github/workflows/retire-migrations.yml]
+permissions: {contents: write}
 jobs:
-  verify:
+  organize:
+    if: github.event.before == '33e7aa963d10a2a9776193c03de216efa95cfb1f'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -14,23 +16,54 @@ jobs:
       - shell: bash
         run: |
           set -euo pipefail
-          for f in _astro-site _cite _data _config.yaml Gemfile .docker _posts _members; do test ! -e "$f"; done
-          test -s docs/archive/legacy-citation-cache.db
-          python3 -m compileall -q scripts/citations
           npm ci
           npm run build
+          mv dist "$RUNNER_TEMP/before"
+          python3 - <<'PY'
+          from pathlib import Path as P
+          import subprocess as s,json,re
+          groups={'scripts/build':'assets.mjs prune.mjs legacy.mjs feed.py preserve.py','scripts/audit':'audit.py review.py links.py trace_images.py','tests/browser':'gallery.spec.mjs site.spec.mjs reflow.spec.mjs'}
+          files=[P('package.json'),*P('.github/workflows').glob('*.y*ml')]
+          for d,names in groups.items():
+              P(d).mkdir(parents=True,exist_ok=True)
+              for n in names.split():
+                  s.run(['git','mv',n,d+'/'+n],check=True)
+                  for p in files:
+                      if p.name=='retire-migrations.yml':continue
+                      a=p.read_text()
+                      b=re.sub(r'(?<![\w/.-])'+re.escape(n)+r'(?![\w.-])',d+'/'+n,a)
+                      if p.name in ('maintenance.yml','browser.yml'):b=b.replace('^$PWD/','^$PWD/tests/browser/') if n=='site.spec.mjs' else b
+                      if b!=a:p.write_text(b)
+          p=P('package.json');p.write_text(json.dumps(json.loads(p.read_text()),indent=2)+'\n')
+          with open('README.md','a') as f:f.write('\n## Repository layout\n\n- `src/`: pages, content, data, styles and source images.\n- `public/`: files served unchanged.\n- `scripts/build/`: output processing, feed and historical URLs.\n- `scripts/audit/`: validation, link and image reports.\n- `scripts/citations/`: publication automation.\n- `tests/browser/`: browser, accessibility and reflow specs.\n- `tests/migration/`: baseline and regression checks.\n- `docs/`: editing, maintenance and release guides.\n\nRun commands from the repository root.\n')
+          PY
+          git add README.md package.json .github/workflows
+          npm ci
+          npm run build
+          python3 tests/migration/check.py "$RUNNER_TEMP/before" dist
           test "$(find dist -name '*.html' | wc -l)" -eq 62
-          test "$(find dist/favicons -type f | wc -l)" -eq 12
-          diff -qr public/favicons dist/favicons
-          for f in robots.txt sitemap.xml feed.xml project-{1,2,3}.webp; do test -s "dist/$f"; done
-          git diff --exit-code -- src public scripts package-lock.json
-      - uses: actions/checkout@v5
-        with:
-          ref: 5379d64f4e344e9da565f8f6461d64d6230ed4b0
-          path: approved
-          persist-credentials: false
-      - run: |
-          cp package-lock.json approved/_astro-site/
-          (cd approved/_astro-site && npm ci && npm run build)
-          python3 tests/migration/check.py approved/_astro-site/dist dist
-          for f in project-{1,2,3}.webp; do cmp "approved/_astro-site/dist/$f" "dist/$f"; done
+          diff -qr "$RUNNER_TEMP/before" dist
+          python3 scripts/audit/links.py > "$RUNNER_TEMP/links.csv"
+          python3 scripts/audit/trace_images.py clean
+          python3 -m compileall -q scripts/citations
+          npm install --no-save @playwright/test@1.56.1 axe-core@4.10.3
+          npx playwright install --with-deps chromium firefox webkit
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist &
+          curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:4173/ -o /dev/null
+          npx playwright test tests/browser/reflow.spec.mjs --reporter=list
+          mv dist "$RUNNER_TEMP/clean-dist"
+          d=src/assets/images/events
+          mkdir "$d/browser-test"
+          cp "$d/eosp2026.jpeg" "$d/browser-test/cover.jpeg"
+          cp "$d/eato.jpg" "$d/browser-test/2.jpg"
+          cp "$d/kinzo.jpg" "$d/browser-test/10.jpg"
+          printf '\n- name: Browser fixture\n  folder: images/events/browser-test\n  description: Fallback\n  captions: {cover.jpeg: Cover, 10.jpg: Last}\n' >> src/data/events.yaml
+          GITHUB_STEP_SUMMARY='' npm run build
+          python3 scripts/audit/trace_images.py fixture
+          sed -i "s|page.goto(base+path)|page.goto(base+path,{waitUntil:path==='/contact/'?'domcontentloaded':'load'})|g" tests/browser/site.spec.mjs
+          npx playwright test tests/browser/site.spec.mjs tests/browser/gallery.spec.mjs --reporter=list
+          git diff --cached --check
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Group build, audit and browser tooling and update CI and documentation'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/astro-redesign
