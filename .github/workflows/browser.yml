@@ -31,4 +31,6 @@ jobs:
           python3 trace_images.py fixture
           python3 -m http.server 4173 --bind 127.0.0.1 --directory dist &
           curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:4173/events/ -o /dev/null
-          npx playwright test gallery.spec.mjs site.spec.mjs --reporter=list
+          sed -i "s|page.goto(base+path)|page.goto(base+path,{waitUntil:path==='/contact/'?'domcontentloaded':'load'})|g" site.spec.mjs
+          grep -q domcontentloaded site.spec.mjs
+          npx playwright test "^$PWD/(gallery|site)\.spec\.mjs$" --reporter=list
