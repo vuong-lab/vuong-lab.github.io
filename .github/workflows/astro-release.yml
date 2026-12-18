@@ -22,14 +22,13 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - working-directory: _astro-site
-        run: |
-          if test -f package-lock.json; then npm ci; else npm install; fi
+      - run: |
+          npm ci
           npm run build
           for file in index.html 404.html vuong-icon.svg vuong-header.svg publications/index.html; do test -s dist/$file; done
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _astro-site/dist
+          path: dist
           retention-days: 7
   publish:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
