@@ -15,5 +15,4 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - run: npm install && npm run build && test -s dist/index.html
-        working-directory: _astro-site
+      - run: npm ci && npm run build && test -s dist/index.html
