@@ -5,11 +5,11 @@ import {readFileSync} from 'node:fs';
 import {parse} from 'yaml';
 import {albumPhoto} from '../albumPhoto';
 import type {ImageMetadata} from 'astro';
-const events=parse(readFileSync('../_data/events.yaml','utf8'));
-const files=import.meta.glob<ImageMetadata>('../../../images/events/**/*.{jpg,jpeg,png,webp,avif,gif,JPG,JPEG,PNG,WEBP,AVIF,GIF}',{import:'default',eager:true});
+const events=parse(readFileSync('./src/data/events.yaml','utf8'));
+const files=import.meta.glob<ImageMetadata>('../assets/images/events/**/*.{jpg,jpeg,png,webp,avif,gif,JPG,JPEG,PNG,WEBP,AVIF,GIF}',{import:'default',eager:true});
 const albums=await Promise.all(events.map(async(e,i)=>{
- const dir='../../../'+String(e.folder).replace(/\/+$/,'')+'/';
- const keys=e.folder?Object.keys(files).filter(k=>k.startsWith(dir)&&!k.slice(dir.length).includes('/')).sort((a,b)=>Number(/\/cover\./i.test(b))-Number(/\/cover\./i.test(a))||a.localeCompare(b,'en',{numeric:true})):['../../../'+e.image];
+ const dir='../assets/'+String(e.folder).replace(/\/+$/,'')+'/';
+ const keys=e.folder?Object.keys(files).filter(k=>k.startsWith(dir)&&!k.slice(dir.length).includes('/')).sort((a,b)=>Number(/\/cover\./i.test(b))-Number(/\/cover\./i.test(a))||a.localeCompare(b,'en',{numeric:true})):['../assets/'+e.image];
  if(!keys.length||!files[keys[0]])throw Error('Missing photos: '+e.name);
  return Promise.all(keys.map((k,j)=>albumPhoto(files[k],e.captions?.[k.split('/').pop()!]||e.description||e.name,j?0:i?960:1440,keys.length>1)));
 }));
