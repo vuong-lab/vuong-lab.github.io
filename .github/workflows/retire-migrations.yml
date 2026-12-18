@@ -1,4 +1,4 @@
-name: Retire legacy frontend
+name: Consolidated cleanup
 on:
   push:
     branches: [astro-redesign]
@@ -6,7 +6,7 @@ on:
 permissions: {contents: write}
 jobs:
   cleanup:
-    if: github.event.before == '8537c6284ac9b9b4e3fda3e5f363c7ee11783ff7'
+    if: github.event.before == '8edba98608733d75ec06ed912c1128ce416209a2'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -19,17 +19,22 @@ jobs:
           npm ci
           npm run build
           mv dist "$RUNNER_TEMP/before"
-          for f in .github/workflows/local-{events,history,images,preview}.yml; do
-            if grep -Eq "github\.event\.before == '[0-9a-f]{40}'" "$f" && grep -q _astro-site "$f"; then git rm -- "$f"; fi
+          grep -rFq '1vGHidvKzlZeO-mruKlXK0M8EJ84HmnNdSfRjMWIJcwM' "$RUNNER_TEMP/before" --include='*.html'
+          if git grep -nE '(_data/|_config\.yaml|_cite/|_astro-site/)' -- scripts src .github/workflows/{on-schedule.yaml,update-citations.yaml,publication-audit.yml}; then exit 1; else test $? = 1; fi
+          git rm -- 404.md index.md _config.yaml _data/{projects,types}.yaml {contact,events,publications,research,resources,team,values}/index.md
+          git ls-files -z -- _cite favicons | while read -r -d '' f; do
+            case "$f" in
+              _cite/*) dest="scripts/citations/${f#_cite/}" ;;
+              favicons/*) dest="public/$f" ;;
+            esac
+            if git ls-files --error-unmatch "$dest" >/dev/null 2>&1 && cmp -s "$f" "$dest"; then git rm -- "$f"; else echo "Keep: $f"; fi
           done
-          git rm -r -- _styles _scripts
-          if git grep -nE '_styles/|_scripts/|local-(events|history|images|preview)\.yml' -- .github/workflows src scripts tests ':(exclude).github/workflows/retire-migrations.yml'; then exit 1; else test $? = 1; fi
           npm ci
           npm run build
           python3 tests/migration/check.py "$RUNNER_TEMP/before" dist
           test "$(find dist -name '*.html' | wc -l)" -eq 62
           diff -qr "$RUNNER_TEMP/before" dist
-          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Remove unused legacy frontend and spent local migrations'
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Retire Jekyll pages, configuration and identical support files'
       - env:
           GH_TOKEN: ${{ github.token }}
         run: git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/astro-redesign

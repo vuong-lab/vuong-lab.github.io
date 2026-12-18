@@ -1,6 +1,12 @@
+# Vuong Lab website
+[vuong.science](https://vuong.science) · Astro
 
-# vuong-labDESCRIPTION=An engaging 1-3 sentence description of your lab.'s Website
+From the repository root with Node 24 and Python 3, run `npm ci`, then `npm run dev`. Run `npm run build` for the audited site in `dist/`, then `npm run preview`.
 
-Visit **[vuong.science](https://vuong.science)** 🚀
+Edit Astro sources in `src/` and static files in `public/`. Citation inputs live in `src/data/sources.yaml`; use `scripts/citations/` to regenerate citations. Keep historical URLs and the three transparent WebP research illustrations intact.
 
-_Built with [Lab Website Template](https://greene-lab.gitbook.io/lab-website-template-docs)_
+[Staff updates](docs/staff.md) · [Maintenance](docs/admin.md) · [Release and recovery](docs/release.md)
+
+Review all 62 HTML destinations, redirects, feeds, sitemap, browser and accessibility checks before release. Merging and deploying require separate explicit approval.
+
+Originally based on [Lab Website Template](https://greene-lab.gitbook.io/lab-website-template-docs).
