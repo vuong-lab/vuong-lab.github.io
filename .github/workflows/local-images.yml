@@ -1,0 +1,36 @@
+name: Local images
+on:
+  push:
+    branches: [astro-redesign]
+    paths: [.github/workflows/local-images.yml]
+permissions: {contents: write}
+jobs:
+  migrate:
+    if: github.event.before == '7372b91aa248fd020ba9da5c5aacec3d4030568d'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v5
+        with: {node-version: '24'}
+      - working-directory: _astro-site
+        run: |
+          npm ci
+          npm run build
+          mv dist "$RUNNER_TEMP/before"
+          shopt -s nullglob
+          for f in ../images/*.{jpg,jpeg,png,svg}; do
+            dest=src/assets/images/${f##*/}
+            test ! -e "$dest" && test ! -L "$f" || exit 1
+            cp "$f" "$dest"
+            cmp "$f" "$dest"
+            git add -- "$dest"
+          done
+          sed -i 's|\.\./\.\./|./assets/|g' src/directory.ts
+          git add src/directory.ts
+          npm run build
+          python3 ../tests/migration/check.py "$RUNNER_TEMP/before" dist
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Load shared images from Astro assets'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/astro-redesign
