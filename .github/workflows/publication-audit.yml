@@ -2,44 +2,36 @@ name: Publication audit
 on:
   push:
     branches: [astro-redesign]
-    paths: [.github/workflows/publication-audit.yml, '_cite/**', '_data/**']
+    paths: [.github/workflows/publication-audit.yml, '_astro-site/scripts/citations/**', '_astro-site/src/data/**', '_astro-site/src/content/members/helen-vuong.md']
   schedule:
     - cron: '23 14 * * 3'
-permissions:
-  contents: read
+permissions: {contents: write, pull-requests: write}
 jobs:
   audit:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    permissions:
-      contents: write
-      pull-requests: write
+    defaults:
+      run: {working-directory: _astro-site}
     steps:
       - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
+        with: {persist-credentials: false}
       - uses: actions/setup-python@v6
-        with:
-          python-version: '3.11'
-      - run: pip install -r _cite/requirements.txt PyYAML
-      - run: python _cite/audit.py
+        with: {python-version: '3.11'}
+      - run: pip install -r scripts/citations/requirements.txt PyYAML
+      - run: python scripts/citations/audit.py
       - uses: actions/upload-artifact@v6
-        with:
-          name: publication-audit
-          path: audit.json
-      - run: python _cite/propose.py
+        with: {name: publication-audit, path: _astro-site/audit.json}
+      - run: python scripts/citations/propose.py
       - uses: actions/setup-node@v5
-        with:
-          node-version: '24'
-      - run: npm install && npm run build && test -s dist/publications/index.html
-        working-directory: _astro-site
+        with: {node-version: '24'}
+      - run: npm ci && npm run build && test -s dist/publications/index.html
       - uses: peter-evans/create-pull-request@v8
-        if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && hashFiles('eligible.txt') != ''
+        if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && hashFiles('_astro-site/eligible.txt') != ''
         with:
           branch: publication-discovery
           title: Review newly discovered publications
           commit-message: Propose new Manubot citations
-          body-path: eligible.txt
+          body-path: _astro-site/eligible.txt
           add-paths: |
-            _data/sources.yaml
-            _data/citations.yaml
+            _astro-site/src/data/sources.yaml
+            _astro-site/src/data/citations.yaml
