@@ -14,7 +14,7 @@ jobs:
         with: {node-version: '24'}
       - run: |
           set -eo pipefail
-          git grep -nE '_astro-site|_config.yaml|_data/|_members/|_posts/|_cite/|Jekyll|Gemfile' -- .github/workflows src scripts tests '*.mjs' '*.py' ':!_astro-site' ':!.github/workflows/isolation-audit.yml' || test $? = 1
+          git grep -nE '_astro-site|_config.yaml|_data/|_members/|_posts/|_cite/|Jekyll|Gemfile' -- .github/workflows src scripts tests '*.mjs' '*.py' ':(exclude)_astro-site/**' ':(exclude).github/workflows/isolation-audit.yml' || test $? = 1
           git ls-tree --name-only HEAD:_astro-site
           git ls-files -s | awk '$1==120000 {print}'
           site=$(mktemp -d)
