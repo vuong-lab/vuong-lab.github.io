@@ -25,19 +25,18 @@ for f in fs:
   for tag in re.findall(r'<meta\b[^>]*>',text,re.I):
    if 'og:image' in tag or 'twitter:image' in tag:texts.append(('social',tag,f));text=text.replace(tag,'')
  texts.append((ext,text,f))
-sources=[]
-for folder,label in [('_posts','announcement'),('_members','member'),('_data','data'),('_astro-site/src','Astro'),('_includes','template'),('_layouts','template'),('_pages','page')]:
- for f in (Path('..')/folder).rglob('*'):
-  if f.is_file() and f.suffix in ['.md','.yaml','.yml','.astro','.ts','.css','.html']:sources.append((label,f.read_text(errors='replace')))
-sources.append(('Jekyll config',Path('../_config.yaml').read_text()))
+sources=[('Astro config',Path('astro.config.mjs').read_text())]
+for f in files(Path('src')):
+ if f.suffix in ['.md','.yaml','.yml','.astro','.ts','.css','.html']:
+  sources.append((str(f.parent),f.read_text(errors='replace')))
 rows=[];unused=[];counts=Counter()
 for path,f in imgs.items():
  refs=sorted({kind for kind,text,src in texts if src!=f and f.name in text})
  tags=set()
  if path.startswith('_astro/'):
   stem=f.name.split('.')[0]
-  for original in Path('../images').rglob(stem+'.*'):
-   key=original.relative_to('..').as_posix();tags.update(label for label,text in sources if key in text)
+  for original in Path('src/assets/images').rglob(stem+'.*'):
+   key=original.relative_to('src/assets').as_posix();tags.update(label for label,text in sources if key in text)
  if not refs:unused.append(f)
  status=', '.join(refs) or 'NO LITERAL HIT';counts[status]+=1
  rows.append((not refs,f.stat().st_size,f'{path} | {f.stat().st_size} | {status} | {sorted(tags)}'))
