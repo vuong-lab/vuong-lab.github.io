@@ -1,12 +1,10 @@
-name: Citation and favicon cleanup
+name: Final Astro verification
 on:
   push:
     branches: [astro-redesign]
-    paths: [.github/workflows/retire-migrations.yml]
-permissions: {contents: write}
+permissions: {contents: read}
 jobs:
-  cleanup:
-    if: github.event.before == '89eef36a7d9ef0315a830317aa9026dfd843d3d2'
+  verify:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -16,26 +14,23 @@ jobs:
       - shell: bash
         run: |
           set -euo pipefail
-          if git grep -nF '_cite/' -- scripts src .github/workflows ':(exclude).github/workflows/retire-migrations.yml'; then exit 1; else test $? = 1; fi
-          for f in audit cite propose util; do test -s scripts/citations/$f.py; done
+          for f in _astro-site _cite _data _config.yaml Gemfile .docker _posts _members; do test ! -e "$f"; done
+          test -s docs/archive/legacy-citation-cache.db
           python3 -m compileall -q scripts/citations
           npm ci
           npm run build
-          mv dist "$RUNNER_TEMP/before"
-          test ! -e public/favicons
-          test ! -e "$RUNNER_TEMP/before/favicons"
-          test "$(git ls-files favicons | wc -l)" -eq 12
-          git mv favicons public/favicons
-          mkdir -p docs/archive
-          git mv _cite/.cache/cache.db docs/archive/legacy-citation-cache.db
-          git rm -- _cite/{audit,cite,propose,util}.py
-          npm ci
-          npm run build
-          python3 tests/migration/check.py "$RUNNER_TEMP/before" dist
           test "$(find dist -name '*.html' | wc -l)" -eq 62
-          cp -r public/favicons "$RUNNER_TEMP/before/"
-          diff -qr "$RUNNER_TEMP/before" dist
-          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Preserve historical favicon URLs and retire legacy citation scripts'
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/astro-redesign
+          test "$(find dist/favicons -type f | wc -l)" -eq 12
+          diff -qr public/favicons dist/favicons
+          for f in robots.txt sitemap.xml feed.xml project-{1,2,3}.webp; do test -s "dist/$f"; done
+          git diff --exit-code -- src public scripts package-lock.json
+      - uses: actions/checkout@v5
+        with:
+          ref: 5379d64f4e344e9da565f8f6461d64d6230ed4b0
+          path: approved
+          persist-credentials: false
+      - run: |
+          cp package-lock.json approved/_astro-site/
+          (cd approved/_astro-site && npm ci && npm run build)
+          python3 tests/migration/check.py approved/_astro-site/dist dist
+          for f in project-{1,2,3}.webp; do cmp "approved/_astro-site/dist/$f" "dist/$f"; done
