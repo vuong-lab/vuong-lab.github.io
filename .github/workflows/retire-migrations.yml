@@ -1,4 +1,4 @@
-name: Consolidated cleanup
+name: Citation and favicon cleanup
 on:
   push:
     branches: [astro-redesign]
@@ -6,7 +6,7 @@ on:
 permissions: {contents: write}
 jobs:
   cleanup:
-    if: github.event.before == '0a7e2c6f519beafdf323ec2dde451644b28fbcbd'
+    if: github.event.before == '89eef36a7d9ef0315a830317aa9026dfd843d3d2'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -16,25 +16,26 @@ jobs:
       - shell: bash
         run: |
           set -euo pipefail
-          if git grep -nE '(_data/|_config\.yaml|_cite/|_astro-site/)' -- scripts src .github/workflows/{on-schedule.yaml,update-citations.yaml,publication-audit.yml}; then exit 1; else test $? = 1; fi
+          if git grep -nF '_cite/' -- scripts src .github/workflows ':(exclude).github/workflows/retire-migrations.yml'; then exit 1; else test $? = 1; fi
+          for f in audit cite propose util; do test -s scripts/citations/$f.py; done
+          python3 -m compileall -q scripts/citations
           npm ci
           npm run build
           mv dist "$RUNNER_TEMP/before"
-          grep -rFq '1vGHidvKzlZeO-mruKlXK0M8EJ84HmnNdSfRjMWIJcwM' "$RUNNER_TEMP/before" --include='*.html'
-          git rm -- 404.md index.md _config.yaml _data/{projects,types}.yaml {contact,events,publications,research,resources,team,values}/index.md
-          git ls-files -z -- _cite favicons | while read -r -d '' f; do
-            case "$f" in
-              _cite/*) dest="scripts/citations/${f#_cite/}" ;;
-              favicons/*) dest="public/$f" ;;
-            esac
-            if git ls-files --error-unmatch "$dest" >/dev/null 2>&1 && cmp -s "$f" "$dest"; then git rm -- "$f"; else echo "Keep: $f"; fi
-          done
+          test ! -e public/favicons
+          test ! -e "$RUNNER_TEMP/before/favicons"
+          test "$(git ls-files favicons | wc -l)" -eq 12
+          git mv favicons public/favicons
+          mkdir -p docs/archive
+          git mv _cite/.cache/cache.db docs/archive/legacy-citation-cache.db
+          git rm -- _cite/{audit,cite,propose,util}.py
           npm ci
           npm run build
           python3 tests/migration/check.py "$RUNNER_TEMP/before" dist
           test "$(find dist -name '*.html' | wc -l)" -eq 62
+          cp -r public/favicons "$RUNNER_TEMP/before/"
           diff -qr "$RUNNER_TEMP/before" dist
-          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Retire Jekyll pages, configuration and identical support files'
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Preserve historical favicon URLs and retire legacy citation scripts'
       - env:
           GH_TOKEN: ${{ github.token }}
         run: git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/astro-redesign
