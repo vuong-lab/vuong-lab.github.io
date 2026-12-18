@@ -2,7 +2,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from collections import defaultdict
 import hashlib,json,os,re
-root=Path('dist');repo=Path('..');base='https://vuong.science/'
+root=Path('dist');repo=Path('src/assets');base='https://vuong.science/'
 class Head(HTMLParser):
  def __init__(self,f):
   super().__init__();self.meta={};self.feed(f.read_text().split('</head>')[0]);self.close()
@@ -34,8 +34,8 @@ files=[f for f in root.rglob('*') if f.is_file()];copies=defaultdict(list)
 def digest(f):return hashlib.sha256(f.read_bytes()).digest()
 for f in files:
  if f.suffix.lower() in ('.jpg','.jpeg','.png','.webp','.svg','.avif','.jfif'):copies[digest(f)].append(f.relative_to(root).as_posix())
-sources={str(f):f.read_text(errors='replace') for d in ['_posts','_members','_data','_pages','_includes','_layouts','_astro-site/src'] for f in (repo/d).rglob('*') if f.is_file() and f.suffix in ('.md','.yaml','.yml','.html','.astro','.ts','.css')}
-sources['config']=(repo/'_config.yaml').read_text()
+sources={str(f):f.read_text(errors='replace') for f in Path('src').rglob('*') if f.is_file() and f.suffix in ('.md','.yaml','.yml','.html','.astro','.ts','.css')}
+sources['config']=(Path('astro.config.mjs')).read_text()
 size=sum(f.stat().st_size for f in files)/2**20
 lines=[f'SEO checked: {profiles} profiles. Build: {size:.2f} MiB ({size-14.5:+.2f} vs 14.50; includes any test fixture)','Source | bytes | original path in build | literal references | identical outputs | possible WebP outputs | review']
 for f in sorted((repo/'images').rglob('*')):
