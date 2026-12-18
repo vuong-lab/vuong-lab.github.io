@@ -1,7 +1,36 @@
-import json, os, yaml
+import json, os, yaml, time, math
 from pathlib import Path
 from urllib.request import urlopen
+from urllib.error import HTTPError
 from collections import Counter
+
+def fetch(url):
+    for attempt in range(4):
+        try:
+            with urlopen(url, timeout=30) as response:
+                return json.load(response)
+        except HTTPError as error:
+            if error.code != 429:
+                raise
+            with error:
+                hint = error.headers.get('Retry-After')
+                try:
+                    body = json.load(error)
+                except ValueError:
+                    body = {}
+            reason = body.get('reason') if isinstance(body, dict) else None
+            if reason == 'daily_budget':
+                raise RuntimeError(f'OpenAlex daily quota exhausted. Retry after reset (seconds: {hint or "unknown"}). Audit incomplete.') from error
+            delay = 2 ** (attempt + 1)
+            if hint is not None:
+                try:
+                    delay = max(delay, math.ceil(float(hint)))
+                except (ValueError, OverflowError):
+                    raise RuntimeError(f'OpenAlex rate limited. Retry-After: {hint}. Audit incomplete.') from error
+            if attempt == 3 or delay > 60:
+                raise RuntimeError(f'OpenAlex rate limited after {attempt+1} requests. Retry-After: {hint or "unspecified"}. Audit incomplete.') from error
+            print(f'OpenAlex 429: retry {attempt+1}/3 in {delay}s', flush=True)
+            time.sleep(delay)
 
 def doi(value):
     return (value or '').strip().lower().removeprefix('doi:').removeprefix('https://doi.org/')
@@ -17,8 +46,7 @@ if orcid != '0000-0001-7837-8239':
 works = []
 for page in range(1, 101):
     url = f'https://api.openalex.org/works?filter=authorships.author.orcid:{orcid}&per_page=100&page={page}&select=id,doi,title,type,publication_date,authorships'
-    with urlopen(url, timeout=30) as response:
-        data = json.load(response)
+    data = fetch(url)
     works.extend(data['results'])
     if len(works) >= data['meta']['count']:
         break
