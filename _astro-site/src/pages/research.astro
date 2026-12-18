@@ -10,7 +10,7 @@ const logos=Array.from(funding.matchAll(/funder.html image="([^"]+)"/g));
 <Layout title='Research'>
 <div class='hero'><div class='wrap'><h1>Research</h1><a href='/team/'>Meet the team →</a></div></div>
 <div class='paper'><div class='wrap'><div role='navigation' aria-label='Research projects' class='jump' id='projects'>{blocks.map((b,i)=><a href={'#'+b.id}><small>0{i+1} ↓</small>{b.title}</a>)}</div>
-{blocks.map((b,i)=><section id={b.id}><div class='art'><small>Project 0{i+1}</small><h2>{b.title}</h2><img src={['/project-1.svg','/project-2.svg','/project-3.svg'][i] ?? b.image} alt='' loading='lazy'/></div><div>{b.body.split(/\n\n+/).map(t=><div><p>{t.split(/\n\d+\. /)[0]}</p>{/\n\d+\. /.test(t)&&<ol>{t.split(/\n\d+\. /).slice(1).map(q=><li>{q}</li>)}</ol>}</div>)}<a href='#projects'>All projects ↑</a></div></section>)}
+{blocks.map((b,i)=><section id={b.id}><div class='art'><small>Project 0{i+1}</small><h2>{b.title}</h2><img src={['/project-1.webp','/project-2.webp','/project-3.webp'][i] ?? b.image} alt='' loading='lazy'/></div><div>{b.body.split(/\n\n+/).map(t=><div><p>{t.split(/\n\d+\. /)[0]}</p>{/\n\d+\. /.test(t)&&<ol>{t.split(/\n\d+\. /).slice(1).map(q=><li>{q}</li>)}</ol>}</div>)}<a href='#projects'>All projects ↑</a></div></section>)}
 <section id='funding'><div><h2>Funding</h2><p>{funding.trim().split('\n')[0]}</p></div><div class='logos'>{logos.map((m,i)=><img src={photo(m[1])} alt={['NICHD','Sloan','Pew'][i]} loading='lazy'/>)}</div></section></div></div></Layout>
 <style>
 .hero{min-height:0;padding-block:4rem}.paper{background:#fffdf9;color:var(--navy)}
