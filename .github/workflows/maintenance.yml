@@ -1,7 +1,7 @@
 name: Maintenance evidence
 on:
   push:
-    branches: [astro-redesign]
+    branches: [astro-redesign, main]
     paths: ['src/**', 'public/**', 'scripts/**', 'tests/**', 'docs/**', 'README.md', 'astro.config.mjs', 'package*.json', '.github/workflows/**']
 permissions: {contents: read}
 jobs:
@@ -15,11 +15,12 @@ jobs:
         with: {node-version: '24'}
       - run: |
           npm ci
-          npm ls --depth=0 > versions.txt
+          npm ls --depth=0 | tee versions.txt
           npm outdated --json > outdated.json || test $? = 1
+          cat outdated.json
           npm run build
           python3 scripts/audit/links.py > destinations.csv
-          git grep -nI -oE '_astro-site|_data/|_cite/|_members/|_posts/|bundle exec|[[:space:]](node|python3?) (prune|assets|legacy|audit|review|trace_images|links|feed|preserve)\.(mjs|py)' -- . ':! .github/workflows/maintenance.yml' > legacy-paths.txt || test $? = 1
+          git grep -nI -oE '_astro-site|_data/|_cite/|_members/|_posts/|bundle exec|[[:space:]](node|python3?) (prune|assets|legacy|audit|review|trace_images|links|feed|preserve)\.(mjs|py)' -- . ':!.github/workflows/maintenance.yml' > legacy-paths.txt || test $? = 1
       - uses: actions/upload-artifact@v4
         with:
           name: maintenance-review

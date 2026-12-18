@@ -1,7 +1,7 @@
 name: Browser checks
 on:
   push:
-    branches: [astro-redesign]
+    branches: [astro-redesign, main]
 permissions: {contents: read}
 jobs:
   browser:

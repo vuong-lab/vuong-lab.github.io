@@ -1,7 +1,7 @@
 name: Publication audit
 on:
   push:
-    branches: [astro-redesign]
+    branches: [astro-redesign, main]
     paths: [.github/workflows/publication-audit.yml, 'scripts/citations/**', 'src/data/**', 'src/content/members/helen-vuong.md']
   schedule:
     - cron: '23 14 * * 3'

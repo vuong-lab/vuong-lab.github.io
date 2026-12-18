@@ -1,7 +1,7 @@
 name: External link review
 on:
   push:
-    branches: [astro-redesign]
+    branches: [astro-redesign, main]
     paths: [.github/workflows/link-review.yml, 'src/**', 'public/**']
 permissions: {contents: read}
 jobs:
