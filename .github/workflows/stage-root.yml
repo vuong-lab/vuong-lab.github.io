@@ -6,7 +6,7 @@ on:
 permissions: {contents: write}
 jobs:
   stage:
-    if: github.event.before == '43a885ab65743953162b12709dc22e8926ec80a5'
+    if: github.event.before == '32c07ff303e527e54ad1b73eeb4f224eb3fb32db'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -21,7 +21,8 @@ jobs:
             dest=${f#_astro-site/}
             test ! -e "$dest"
             git archive HEAD:_astro-site -- "$dest" | tar -x
-            git add -- "$dest"
+            git add -f -- "$dest"
+            test "$(git write-tree | xargs -I@ git rev-parse @:$dest)" = "$(git rev-parse HEAD:$f)"
           done
           npm ci
           npm run build
