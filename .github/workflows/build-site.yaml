@@ -1,9 +1,0 @@
-name: Retired Jekyll publisher
-on: workflow_call
-permissions: {}
-jobs:
-  retired:
-    if: ${{ false }}
-    runs-on: ubuntu-24.04
-    steps:
-      - run: echo 'Use Astro release instead'
