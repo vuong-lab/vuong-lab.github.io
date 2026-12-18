@@ -6,7 +6,7 @@ on:
 permissions: {contents: write}
 jobs:
   cleanup:
-    if: github.event.before == '8edba98608733d75ec06ed912c1128ce416209a2'
+    if: github.event.before == '0a7e2c6f519beafdf323ec2dde451644b28fbcbd'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -16,11 +16,11 @@ jobs:
       - shell: bash
         run: |
           set -euo pipefail
+          if git grep -nE '(_data/|_config\.yaml|_cite/|_astro-site/)' -- scripts src .github/workflows/{on-schedule.yaml,update-citations.yaml,publication-audit.yml}; then exit 1; else test $? = 1; fi
           npm ci
           npm run build
           mv dist "$RUNNER_TEMP/before"
           grep -rFq '1vGHidvKzlZeO-mruKlXK0M8EJ84HmnNdSfRjMWIJcwM' "$RUNNER_TEMP/before" --include='*.html'
-          if git grep -nE '(_data/|_config\.yaml|_cite/|_astro-site/)' -- scripts src .github/workflows/{on-schedule.yaml,update-citations.yaml,publication-audit.yml}; then exit 1; else test $? = 1; fi
           git rm -- 404.md index.md _config.yaml _data/{projects,types}.yaml {contact,events,publications,research,resources,team,values}/index.md
           git ls-files -z -- _cite favicons | while read -r -d '' f; do
             case "$f" in
