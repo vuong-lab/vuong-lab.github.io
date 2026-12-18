@@ -1,17 +1,16 @@
 ---
 import Layout from '../Layout.astro';
 import {photo} from '../directory';
-import {readFileSync} from 'node:fs';
-const source=readFileSync('../research/index.md','utf8');
-const blocks=source.split('## <i').slice(1).map(s=>({title:s.split('</i>')[1].split('\n')[0].trim(),body:s.split('{% capture text %}')[1].split('{% endcapture %}')[0].trim(),image:photo(s.split('image="')[1].split('"')[0]),id:s.split('link="research/#')[1].split('"')[0]}));
-const funding=source.split('</i>Funding')[1];
-const logos=Array.from(funding.matchAll(/funder.html image="([^"]+)"/g));
+import {projects as blocks} from '../projects';
+import {parse} from 'yaml';
+import raw from '../data/funding.yaml?raw';
+const {statement,logos}=parse(raw);
 ---
 <Layout title='Research'>
 <div class='hero'><div class='wrap'><h1>Research</h1><a href='/team/'>Meet the team →</a></div></div>
 <div class='paper'><div class='wrap'><div role='navigation' aria-label='Research projects' class='jump' id='projects'>{blocks.map((b,i)=><a href={'#'+b.id}><small>0{i+1} ↓</small>{b.title}</a>)}</div>
-{blocks.map((b,i)=><section id={b.id}><div class='art'><small>Project 0{i+1}</small><h2>{b.title}</h2><img src={['/project-1.webp','/project-2.webp','/project-3.webp'][i] ?? b.image} alt='' loading='lazy'/></div><div>{b.body.split(/\n\n+/).map(t=><div><p>{t.split(/\n\d+\. /)[0]}</p>{/\n\d+\. /.test(t)&&<ol>{t.split(/\n\d+\. /).slice(1).map(q=><li>{q}</li>)}</ol>}</div>)}<a href='#projects'>All projects ↑</a></div></section>)}
-<section id='funding'><div><h2>Funding</h2><p>{funding.trim().split('\n')[0]}</p></div><div class='logos'>{logos.map((m,i)=><img src={photo(m[1])} alt={['NICHD','Sloan','Pew'][i]} loading='lazy'/>)}</div></section></div></div></Layout>
+{blocks.map((b,i)=><section id={b.id}><div class='art'><small>Project 0{i+1}</small><h2>{b.title}</h2><img src={b.image} alt='' loading='lazy'/></div><div>{b.body.split(/\n\n+/).map(t=><div><p>{t.split(/\n\d+\. /)[0]}</p>{/\n\d+\. /.test(t)&&<ol>{t.split(/\n\d+\. /).slice(1).map(q=><li>{q}</li>)}</ol>}</div>)}<a href='#projects'>All projects ↑</a></div></section>)}
+<section id='funding'><div><h2>Funding</h2><p>{statement}</p></div><div class='logos'>{logos.map((m,i)=><img src={photo(m)} alt={['NICHD','Sloan','Pew'][i]} loading='lazy'/>)}</div></section></div></div></Layout>
 <style>
 .hero{min-height:0;padding-block:4rem}.paper{background:#fffdf9;color:var(--navy)}
 .jump,section,.logos{display:grid;gap:clamp(2rem,3.6vw,4rem);align-items:start}.jump,.logos{grid-template-columns:repeat(3,1fr)}.jump{padding-block:3rem;scroll-margin-top:6rem}.jump a,section a{color:#076862;font-weight:600;text-decoration:none}a:is(:hover,:focus-visible){text-decoration:underline}

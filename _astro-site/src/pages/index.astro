@@ -3,12 +3,10 @@ import Layout from '../Layout.astro';
 import News from '../News.astro';
 import picnic from '../../../images/events/eosp2026.jpeg?url';
 import {papers} from '../papers';
-import {readFileSync} from 'node:fs';
-const read=(path:string)=>readFileSync('../'+path,'utf8');
-const [title,...intro]=read('index.md').split('# ')[1].split('[Read more]')[0].trim().split(/\n+/);
+import home from '../content/pages/home.md?raw';
+import {projects} from '../projects';
+const [title,...intro]=home.trim().split(/\n+/);
 const headline=title.split(/(maternal and early-life microbes|nervous system)/i);
-const projects=Array.from(read('research/index.md').matchAll(/## .*?<\/i>([^\n]+)[\s\S]*?link="(research\/#[^"]+)"/g));
-const questions=['How do microbes during pregnancy and early life shape the developing nervous system?','How do genes and environmental exposures interact with the microbiota to influence brain development?','What can the human microbiome tell us about neurological health and disease?'];
 const month=(date:string)=>new Date(date).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
 ---
 <Layout title='Home'>
@@ -23,7 +21,7 @@ const month=(date:string)=>new Date(date).toLocaleDateString('en-US',{month:'sho
 <path d="M16 37.00V103.00 M25 38.99V101.01 M34 44.72V95.28 M43 53.50V86.50 M52 64.27V75.73 M61 75.73V64.27 M70 86.50V53.50 M79 95.28V44.72 M88 101.01V38.99 M97 103.00V37.00 M106 101.01V38.99 M115 95.28V44.72 M124 86.50V53.50 M133 75.73V64.27 M142 64.27V75.73 M151 53.50V86.50 M160 44.72V95.28 M169 38.99V101.01 M178 37.00V103.00" stroke="#9692ca" stroke-width="1.2" />
 <path stroke-width='3' d='M16 37C56 37 57 103 97 103S138 37 178 37M16 103C56 103 57 37 97 37S138 103 178 103'/><g stroke='#107875' stroke-width='3'><path d='M69 22q7-14 14 0t14 0t14 0M119 115q6-12 12 0t12 0t12 0'/><circle cx='42' cy='109' r='5'/></g></g>:<g><path fill='#fafaff' d='M34 83C8 68 25 40 43 39Q47 20 72 24Q91 8 109 23Q139 16 149 42C179 51 175 90 152 91Q143 113 113 98L122 122L110 124L89 96Q64 108 55 87Q41 93 34 83Z'/><path d='M43 39Q61 36 54 53T32 66M72 24Q84 35 71 44T69 62M109 23Q97 35 111 44T106 65M149 42Q128 32 127 53T148 66Q161 64 157 78M55 87Q50 69 79 72T102 84L89 96M34 83Q30 72 44 72M86 58Q97 51 88 38M113 98Q105 76 127 74T152 91M119 87Q134 80 142 94'/><path stroke='#137774' stroke-dasharray='2 4' d='M78 94Q67 123 43 113'/>{[0,1,2,3].map(j=><circle cx={17+8*j} cy={106+8*Math.sin(j)} r='4' fill='#94e2d4' stroke='#137774'/>)}</g>}
 </svg>
-<h3>{m[1].trim()}</h3><p>{questions[i]}</p><a href={'/'+m[2]} aria-label={'Learn more: '+m[1].trim()}>Learn more →</a>
+<h3>{m.title}</h3><p>{m.question}</p><a href={'/research/#'+m.id} aria-label={'Learn more: '+m.title}>Learn more →</a>
 </article>)}</div></section>
 <section class='band'><div class='wrap'><h2>Recent publications</h2>{papers.slice(0,3).map(p=><article class='entry'><time datetime={p.date}>{month(p.date)}</time><div><h3><a href={p.link}>{p.title} ↗</a></h3>{p.authors.slice(0,3).join(', ')}{p.authors.length>3?', et al.':''}<em>{p.publisher}</em></div></article>)}<a href='/publications/'>All publications →</a></div></section>
 <section class='wrap people'><img src={picnic} alt='Vuong Lab end-of-summer picnic, August 2026' loading='lazy'/><div><h2>Meet the lab</h2><a href='/team/'>Our people →</a><p><a href='/events/'>Lab life →</a></p></div></section>
