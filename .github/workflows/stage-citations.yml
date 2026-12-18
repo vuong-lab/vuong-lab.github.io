@@ -1,0 +1,44 @@
+name: Stage citations
+on:
+  push:
+    branches: [astro-redesign]
+    paths: [.github/workflows/stage-citations.yml]
+permissions:
+  contents: write
+jobs:
+  stage:
+    if: github.event.before == '00f2eab5ebbbd6634db823abeab5007b08622024'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: |
+          cd _astro-site
+          npm ci
+          npm run build
+          mv dist "$RUNNER_TEMP/before"
+          mkdir -p scripts
+          mkdir scripts/citations
+          cp -r ../_cite/{*.py,*.txt,plugins} scripts/citations/
+          for f in citations sources; do
+            test ! -e src/data/$f.yaml
+            cp ../_data/$f.yaml src/data/
+          done
+          sed -i 's|_data/|src/data/|g;s|_members/|src/content/members/|g;s|_cite/|scripts/citations/|g' scripts/citations/{,plugins/}*.py
+          python3 -m compileall -q scripts/citations
+          git add scripts/citations/{*.py,*.txt,plugins/*.py} src/data/{sources,citations}.yaml
+          sed -i 's|../../_data/citations.yaml|./data/citations.yaml|' src/papers.ts
+          grep -F './data/citations.yaml' src/papers.ts
+          npm run build
+          python3 ../tests/migration/check.py "$RUNNER_TEMP/before" dist
+          cmp "$RUNNER_TEMP/before/publications/index.html" dist/publications/index.html
+          for f in citations sources; do cmp ../_data/$f.yaml src/data/$f.yaml; done
+          git restore src/papers.ts
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Stage Astro-local publication data and citation scripts for coordinated cutover'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/astro-redesign
