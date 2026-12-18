@@ -1,0 +1,34 @@
+name: Check publication import
+on:
+  push:
+    branches: [astro-redesign]
+    paths: [.github/workflows/migrate-publications.yml]
+permissions:
+  contents: write
+jobs:
+  check:
+    if: github.event.before == 'dedcade640b6807befdc54d0474b6af18d8c843b'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: git grep -nE '_cite/|_data/|_members/' -- '_cite/*.py' '.github/workflows/*' '_astro-site/*.ts' '_astro-site/*.mjs'
+      - working-directory: _astro-site
+        run: |
+          npm ci
+          npm run build
+          mv dist "$RUNNER_TEMP/before"
+          sed -i "1cimport citations from '../../_data/citations.yaml?raw';" src/papers.ts
+          sed -i 's/^const rows = .*/const rows = parse(citations);/' src/papers.ts
+          git add src/papers.ts
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Import publication YAML through Astro instead of reading from the working directory'
+          npm run build
+          python3 ../tests/migration/check.py "$RUNNER_TEMP/before" dist
+          cmp "$RUNNER_TEMP/before/publications/index.html" dist/publications/index.html
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/astro-redesign
