@@ -15,22 +15,23 @@ jobs:
       - run: |
           npm ci
           npm run build
-          python3 trace_images.py clean
-      - run: |
+          audit=.
+          specs=$PWD
+          if test -f scripts/audit/trace_images.py; then audit=scripts/audit; specs=$PWD/tests/browser; fi
+          python3 "$audit/trace_images.py" clean
           d=src/assets/images/events
           mkdir "$d/browser-test"
           cp "$d/eosp2026.jpeg" "$d/browser-test/cover.jpeg"
           cp "$d/eato.jpg" "$d/browser-test/2.jpg"
           cp "$d/kinzo.jpg" "$d/browser-test/10.jpg"
           printf '\n- name: Browser fixture\n  folder: images/events/browser-test\n  description: Fallback\n  captions: {cover.jpeg: Cover, 10.jpg: Last}\n' >> src/data/events.yaml
-      - run: |
           mv dist "$RUNNER_TEMP/clean-dist"
           npm install --no-save @playwright/test@1.56.1 axe-core@4.10.3
           npx playwright install --with-deps chromium
           GITHUB_STEP_SUMMARY='' npm run build
-          python3 trace_images.py fixture
+          python3 "$audit/trace_images.py" fixture
           python3 -m http.server 4173 --bind 127.0.0.1 --directory dist &
           curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:4173/events/ -o /dev/null
-          sed -i "s|page.goto(base+path)|page.goto(base+path,{waitUntil:path==='/contact/'?'domcontentloaded':'load'})|g" site.spec.mjs
-          grep -q domcontentloaded site.spec.mjs
-          npx playwright test "^$PWD/(gallery|site)\.spec\.mjs$" --reporter=list
+          sed -i "s|page.goto(base+path)|page.goto(base+path,{waitUntil:path==='/contact/'?'domcontentloaded':'load'})|g" "$specs/site.spec.mjs"
+          grep -q domcontentloaded "$specs/site.spec.mjs"
+          npx playwright test "^$specs/(gallery|site)\.spec\.mjs$" --reporter=list

@@ -2,7 +2,7 @@ name: Maintenance evidence
 on:
   push:
     branches: [astro-redesign]
-    paths: ['src/**', 'public/**', 'scripts/**', '*.mjs', '*.py', 'package*.json', '.github/workflows/maintenance.yml']
+    paths: ['src/**', 'public/**', 'scripts/**', 'tests/**', '*.mjs', '*.py', 'package*.json', '.github/workflows/maintenance.yml']
 permissions: {contents: read}
 jobs:
   review:
@@ -18,7 +18,9 @@ jobs:
           npm ls --depth=0 > versions.txt
           npm outdated --json > outdated.json || test $? = 1
           npm run build
-          python3 links.py > destinations.csv
+          audit=.
+          if test -f scripts/audit/links.py; then audit=scripts/audit; fi
+          python3 "$audit/links.py" > destinations.csv
       - uses: actions/upload-artifact@v4
         with:
           name: maintenance-review
@@ -32,4 +34,6 @@ jobs:
           npx playwright install --with-deps firefox webkit
           python3 -m http.server 4173 --bind 127.0.0.1 --directory dist &
           curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:4173/ -o /dev/null
-          npx playwright test "^$PWD/reflow\.spec\.mjs$" --reporter=list
+          specs=$PWD
+          if test -f tests/browser/reflow.spec.mjs; then specs=$PWD/tests/browser; fi
+          npx playwright test "^$specs/reflow\.spec\.mjs$" --reporter=list
