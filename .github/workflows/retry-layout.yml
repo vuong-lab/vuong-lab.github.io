@@ -1,0 +1,29 @@
+name: Retry tooling layout
+on:
+  push:
+    branches: [astro-redesign]
+    paths: [.github/workflows/retry-layout.yml]
+permissions: {contents: write}
+jobs:
+  retry:
+    if: github.event.before == 'be87f2b29c40de795832507449e67f1443fee139'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v5
+        with: {node-version: '24'}
+      - run: |
+          set -eu
+          f=.github/workflows/retire-migrations.yml
+          test $(git hash-object $f) = 542c3054fb27a10a4d806d432f89ffc816d731ca
+          sed -n '/^          set -euo pipefail/,/^          git -c user.name=/p' $f | sed 's/^          // ' > "$RUNNER_TEMP/layout.sh"
+          grep -q 'git -c user.name=' "$RUNNER_TEMP/layout.sh"
+          git grep -nE 'import.meta.url|__file__|__dirname' -- '*.mjs' '*.py' || true
+          sed -i "s|^const root=fileURLToPath(new URL('./dist',import.meta.url))|const root=join(process.cwd(),'dist')|; /import {fileURLToPath} from 'node:url';/d" prune.mjs
+          grep -Fq "const root=join(process.cwd(),'dist')" prune.mjs
+          git add prune.mjs
+          bash -e "$RUNNER_TEMP/layout.sh"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/astro-redesign
