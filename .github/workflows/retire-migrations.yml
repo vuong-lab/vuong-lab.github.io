@@ -1,4 +1,4 @@
-name: Retire legacy Pages automation
+name: Retire legacy frontend
 on:
   push:
     branches: [astro-redesign]
@@ -6,7 +6,7 @@ on:
 permissions: {contents: write}
 jobs:
   cleanup:
-    if: github.event.before == 'fc0df035b93606d3ca393a18b0887349ae58db75'
+    if: github.event.before == '8537c6284ac9b9b4e3fda3e5f363c7ee11783ff7'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -19,16 +19,17 @@ jobs:
           npm ci
           npm run build
           mv dist "$RUNNER_TEMP/before"
-          jobs=(.github/workflows/{first-time-setup,on-pages,update-url,build-site,build-preview}.yaml)
-          git rm -- "${jobs[@]}"
-          for job in "${jobs[@]}"; do
-            if git grep -F "${job##*/}" -- .github/workflows; then exit 1; else test $? = 1; fi
+          for f in .github/workflows/local-{events,history,images,preview}.yml; do
+            if grep -Eq "github\.event\.before == '[0-9a-f]{40}'" "$f" && grep -q _astro-site "$f"; then git rm -- "$f"; fi
           done
+          git rm -r -- _styles _scripts
+          if git grep -nE '_styles/|_scripts/|local-(events|history|images|preview)\.yml' -- .github/workflows src scripts tests ':(exclude).github/workflows/retire-migrations.yml'; then exit 1; else test $? = 1; fi
+          npm ci
           npm run build
           python3 tests/migration/check.py "$RUNNER_TEMP/before" dist
           test "$(find dist -name '*.html' | wc -l)" -eq 62
           diff -qr "$RUNNER_TEMP/before" dist
-          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Remove legacy Pages setup and publishing workflows'
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Remove unused legacy frontend and spent local migrations'
       - env:
           GH_TOKEN: ${{ github.token }}
         run: git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/astro-redesign
