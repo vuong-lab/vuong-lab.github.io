@@ -15,10 +15,7 @@ jobs:
       - run: |
           npm ci
           npm run build
-          audit=.
-          specs=$PWD
-          if test -f scripts/audit/trace_images.py; then audit=scripts/audit; specs=$PWD/tests/browser; fi
-          python3 "$audit/trace_images.py" clean
+          python3 scripts/audit/trace_images.py clean
           d=src/assets/images/events
           mkdir "$d/browser-test"
           cp "$d/eosp2026.jpeg" "$d/browser-test/cover.jpeg"
@@ -29,9 +26,10 @@ jobs:
           npm install --no-save @playwright/test@1.56.1 axe-core@4.10.3
           npx playwright install --with-deps chromium
           GITHUB_STEP_SUMMARY='' npm run build
-          python3 "$audit/trace_images.py" fixture
+          python3 scripts/audit/trace_images.py fixture
           python3 -m http.server 4173 --bind 127.0.0.1 --directory dist &
           curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:4173/events/ -o /dev/null
+          specs=tests/browser
           sed -i "s|page.goto(base+path)|page.goto(base+path,{waitUntil:path==='/contact/'?'domcontentloaded':'load'})|g" "$specs/site.spec.mjs"
           grep -q domcontentloaded "$specs/site.spec.mjs"
-          npx playwright test "^$specs/(gallery|site)\.spec\.mjs$" --reporter=list
+          npx playwright test "$specs/gallery.spec.mjs" "$specs/site.spec.mjs" --reporter=list
