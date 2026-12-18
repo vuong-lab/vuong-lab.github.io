@@ -2,7 +2,7 @@ name: External link review
 on:
   push:
     branches: [astro-redesign]
-    paths: [.github/workflows/link-review.yml, '_data/**', '_members/**', '_posts/**', '_astro-site/src/**']
+    paths: [.github/workflows/link-review.yml, 'src/**', 'public/**']
 permissions: {contents: read}
 jobs:
   review:
@@ -13,17 +13,15 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-node@v5
         with: {node-version: '24'}
-      - run: npm install && npm run build
-        working-directory: _astro-site
+      - run: npm ci && npm run build
       - uses: lycheeverse/lychee-action@v2
         with:
-          args: --root-dir "$PWD/_astro-site/dist" --scheme https --scheme http --exclude-all-private --exclude 'docs\.google\.com|vuong\.science|[?&]token=' --max-concurrency 3 --max-retries 1 --timeout 20 --verbose '_astro-site/dist/**/*.html'
+          args: --root-dir "${{ github.workspace }}/dist" --scheme https --scheme http --exclude-all-private --exclude 'docs\.google\.com|vuong\.science|[?&]token=' --max-concurrency 3 --max-retries 1 --timeout 20 --verbose 'dist/**/*.html'
           fail: false
           format: markdown
           output: links.md
           jobSummary: true
-      - name: Group external errors
-        run: |
+      - run: |
           python3 - <<'PY'
           from pathlib import Path
           import csv,re,os

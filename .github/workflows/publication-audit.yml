@@ -2,7 +2,7 @@ name: Publication audit
 on:
   push:
     branches: [astro-redesign]
-    paths: [.github/workflows/publication-audit.yml, '_astro-site/scripts/citations/**', '_astro-site/src/data/**', '_astro-site/src/content/members/helen-vuong.md']
+    paths: [.github/workflows/publication-audit.yml, 'scripts/citations/**', 'src/data/**', 'src/content/members/helen-vuong.md']
   schedule:
     - cron: '23 14 * * 3'
 permissions: {contents: write, pull-requests: write}
@@ -10,8 +10,6 @@ jobs:
   audit:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    defaults:
-      run: {working-directory: _astro-site}
     steps:
       - uses: actions/checkout@v5
         with: {persist-credentials: false}
@@ -20,18 +18,18 @@ jobs:
       - run: pip install -r scripts/citations/requirements.txt PyYAML
       - run: python scripts/citations/audit.py
       - uses: actions/upload-artifact@v6
-        with: {name: publication-audit, path: _astro-site/audit.json}
+        with: {name: publication-audit, path: audit.json, if-no-files-found: error}
       - run: python scripts/citations/propose.py
       - uses: actions/setup-node@v5
         with: {node-version: '24'}
       - run: npm ci && npm run build && test -s dist/publications/index.html
       - uses: peter-evans/create-pull-request@v8
-        if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && hashFiles('_astro-site/eligible.txt') != ''
+        if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && hashFiles('eligible.txt') != ''
         with:
           branch: publication-discovery
           title: Review newly discovered publications
           commit-message: Propose new Manubot citations
-          body-path: _astro-site/eligible.txt
+          body-path: eligible.txt
           add-paths: |
-            _astro-site/src/data/sources.yaml
-            _astro-site/src/data/citations.yaml
+            src/data/sources.yaml
+            src/data/citations.yaml
