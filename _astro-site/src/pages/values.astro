@@ -1,8 +1,8 @@
 ---
 import Layout from '../Layout.astro';
 import {photo} from '../directory';
-import {readFileSync} from 'node:fs';
-const paragraphs=readFileSync('../values/index.md','utf8').split('{%')[0].split('</i>Lab values')[1].trim().split(/\n\s*\n/);
+import values from '../content/pages/values.md?raw';
+const paragraphs=values.trim().split(/\n\s*\n/);
 ---
 <Layout title='Values'>
 <div class='hero'><div class='wrap'><h1>Lab values</h1><a href='#pledge'>Our pledge ↓</a></div></div>
@@ -10,5 +10,5 @@ const paragraphs=readFileSync('../values/index.md','utf8').split('{%')[0].split(
 <section id='pledge'><h2><a href='https://www.sammykatta.com/pledge'>Our pledge ↗</a></h2><img src={photo('images/labvalues.svg')} alt='Lab values pledge'/></section></div>
 </Layout>
 <style>
-.hero{padding-block:4rem}.values{display:grid;gap:clamp(2rem,6vw,6rem);padding-block:clamp(3rem,7vw,6rem);align-items:start}p{margin:0 0 1.6em;line-height:1.8}strong,a:not(.hero a){color:#086862}#pledge{scroll-margin-top:6rem;border-top:2px solid #979fdf;padding-top:1.2rem}h2{font-size:1.5rem}img{display:block;width:100%;max-height:60vh;object-fit:contain;object-position:left top}@media(min-width:52rem){.values{grid-template-columns:1.25fr 1fr}}@media(min-width:52rem) and (min-height:44rem){#pledge{position:sticky;top:6rem}}
+.hero{padding-block:4rem}.values{display:grid;gap:clamp(2rem,6vw,6rem);align-items:start;padding-block:clamp(3rem,7vw,6rem)}p{margin:0 0 1.6em;line-height:1.8}strong,a:not(.hero a){color:#086862}#pledge{scroll-margin-top:6rem;border-top:2px solid #979fdf;padding-top:1.2rem}h2{font-size:1.5rem}img{display:block;width:100%;max-height:60vh;object-fit:contain;object-position:left top}@media(min-width:52rem){.values{grid-template-columns:1.25fr 1fr}}@media(min-width:52rem) and (min-height:44rem){#pledge{position:sticky;top:6rem}}
 </style>
