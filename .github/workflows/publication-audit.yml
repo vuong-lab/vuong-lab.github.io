@@ -1,0 +1,35 @@
+name: Publication audit
+on:
+  push:
+    branches: [astro-redesign, main]
+    paths: [.github/workflows/publication-audit.yml, 'scripts/citations/**', 'src/data/**', 'src/content/members/helen-vuong.md']
+  schedule:
+    - cron: '23 14 * * 3'
+permissions: {contents: write, pull-requests: write}
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.11'}
+      - run: pip install -r scripts/citations/requirements.txt PyYAML
+      - run: python scripts/citations/audit.py
+      - uses: actions/upload-artifact@v6
+        with: {name: publication-audit, path: audit.json, if-no-files-found: error}
+      - run: python scripts/citations/propose.py
+      - uses: actions/setup-node@v5
+        with: {node-version: '24'}
+      - run: npm ci && npm run build && test -s dist/publications/index.html
+      - uses: peter-evans/create-pull-request@v8
+        if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && hashFiles('eligible.txt') != ''
+        with:
+          branch: publication-discovery
+          title: Review newly discovered publications
+          commit-message: Propose new Manubot citations
+          body-path: eligible.txt
+          add-paths: |
+            src/data/sources.yaml
+            src/data/citations.yaml

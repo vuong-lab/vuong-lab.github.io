@@ -1,0 +1,45 @@
+name: Astro release
+on:
+  push:
+    branches: [astro-redesign]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish approved main to vuong.science
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency: astro-release
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: |
+          npm ci
+          npm run build
+          for file in index.html 404.html vuong-icon.svg vuong-header.svg publications/index.html; do test -s dist/$file; done
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+          retention-days: 7
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

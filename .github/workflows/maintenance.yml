@@ -1,0 +1,38 @@
+name: Maintenance evidence
+on:
+  push:
+    branches: [astro-redesign, main]
+    paths: ['src/**', 'public/**', 'scripts/**', 'tests/**', 'docs/**', 'README.md', 'astro.config.mjs', 'package*.json', '.github/workflows/**']
+permissions: {contents: read}
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v5
+        with: {node-version: '24'}
+      - run: |
+          npm ci
+          npm ls --depth=0 | tee versions.txt
+          npm outdated --json > outdated.json || test $? = 1
+          cat outdated.json
+          npm run build
+          python3 scripts/audit/links.py > destinations.csv
+          git grep -nI -oE '_astro-site|_data/|_cite/|_members/|_posts/|bundle exec|[[:space:]](node|python3?) (prune|assets|legacy|audit|review|trace_images|links|feed|preserve)\.(mjs|py)' -- . ':!.github/workflows/maintenance.yml' > legacy-paths.txt || test $? = 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: maintenance-review
+          path: |
+            versions.txt
+            outdated.json
+            package-lock.json
+            destinations.csv
+            legacy-paths.txt
+      - run: |
+          npm install --no-save @playwright/test@1.56.1
+          npx playwright install --with-deps firefox webkit
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist &
+          curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:4173/ -o /dev/null
+          npx playwright test tests/browser/reflow.spec.mjs --reporter=list

@@ -1,0 +1,29 @@
+name: Migration comparison
+on:
+  push:
+    branches: [astro-redesign]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 5379d64f4e344e9da565f8f6461d64d6230ed4b0
+          path: approved
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - if: hashFiles('tests/migration/baseline.json') != ''
+        run: |
+          site=_astro-site
+          if test -f package.json; then site=.; fi
+          cp "$site/package-lock.json" approved/_astro-site/
+          (cd approved/_astro-site && npm ci && npm run build)
+          (cd "$site" && npm ci && npm run build)
+          python3 tests/migration/check.py approved/_astro-site/dist "$site/dist"

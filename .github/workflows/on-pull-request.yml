@@ -1,22 +1,13 @@
-name: on-pull-request
-run-name: on pull request activity
-
-on:
-  pull_request_target:
-    types:
-      - opened
-      - reopened
-      - synchronize
-      - closed
-
-permissions:
-  contents: write
-  pull-requests: write
-
+name: Pull request Astro build
+on: pull_request
+permissions: {contents: read}
 jobs:
-  update-citations:
-    uses: ./.github/workflows/update-citations.yaml
-
-  build-preview:
-    needs: update-citations
-    uses: ./.github/workflows/build-preview.yaml
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v5
+        with: {node-version: '24'}
+      - run: npm ci && npm run build && test -s dist/index.html

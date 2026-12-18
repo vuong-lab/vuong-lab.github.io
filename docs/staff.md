@@ -1,0 +1,2 @@
+# Staff updates
+Branch from astro-redesign before launch; confirm the base afterwards. Never edit main directly. Edit only approved public content. Keep member filenames in src/content/members and use group: past for alumni. Copy an existing Astro news entry using YYYY-MM-DD-short-name.md and category: news. Follow existing event image paths and metadata for approved photos. Send paper DOIs and corrections to the maintainer. Open a pull request against the agreed base for review.
