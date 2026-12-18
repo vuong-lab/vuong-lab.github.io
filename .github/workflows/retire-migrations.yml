@@ -1,0 +1,40 @@
+name: Retire migration jobs
+on:
+  push:
+    branches: [astro-redesign]
+    paths: [.github/workflows/retire-migrations.yml]
+permissions: {contents: write}
+jobs:
+  cleanup:
+    if: github.event.before == '5f16ea09da13ae8b27ce563bef7fba345926f305'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v5
+        with: {node-version: '24'}
+      - shell: bash
+        run: |
+          set -euo pipefail
+          git ls-files -- '_*' favicons contact events publications research resources team values index.md 404.md
+          npm ci
+          npm run build
+          mv dist "$RUNNER_TEMP/before"
+          jobs=(.github/workflows/{retire-copy,retire-engine,install-migration,migrate-pages,migrate-people-news,migrate-publications,stage-citations}.yml)
+          for job in "${jobs[@]}"; do
+            grep -Eq 'github.event.before|paths:' "$job"
+            ! grep -Eq 'schedule:|workflow_call:|workflow_run:|pull_request:' "$job" || exit 1
+          done
+          git rm -- "${jobs[@]}"
+          for job in "${jobs[@]}"; do
+            git grep -F "${job##*/}" -- .github/workflows || test $? = 1
+            if git grep -qF "${job##*/}" -- .github/workflows; then exit 1; fi
+          done
+          npm run build
+          python3 tests/migration/check.py "$RUNNER_TEMP/before" dist
+          test "$(find dist -name '*.html' | wc -l)" -eq 62
+          diff -qr "$RUNNER_TEMP/before" dist
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Retire seven migration and cleanup workflows'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/astro-redesign
