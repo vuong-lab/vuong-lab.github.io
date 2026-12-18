@@ -14,8 +14,6 @@ jobs:
     timeout-minutes: 15
     outputs:
       changed: ${{ steps.changed.outputs.changed }}
-    defaults:
-      run: {working-directory: _astro-site}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -34,10 +32,10 @@ jobs:
         if: steps.changed.outputs.changed == 'true' && !inputs.open-pr
         with:
           commit_message: Update citations
-          file_pattern: _astro-site/src/data/citations.yaml
+          file_pattern: src/data/citations.yaml
       - uses: peter-evans/create-pull-request@v6
         if: steps.changed.outputs.changed == 'true' && inputs.open-pr
         with:
           branch: citation-update
           title: Periodic citation update
-          add-paths: _astro-site/src/data/citations.yaml
+          add-paths: src/data/citations.yaml
