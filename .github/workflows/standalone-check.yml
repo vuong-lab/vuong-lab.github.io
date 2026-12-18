@@ -1,0 +1,32 @@
+name: Standalone check
+on:
+  push:
+    branches: [astro-redesign]
+    paths: [.github/workflows/standalone-check.yml]
+permissions: {contents: write}
+jobs:
+  check:
+    if: github.event.before == '06cda8a18d993426b878a2ab71fdb7e29f111de0'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v5
+        with: {node-version: '24'}
+      - run: |
+          mkdir "$RUNNER_TEMP/site"
+          git archive HEAD:_astro-site | tar -x -C "$RUNNER_TEMP/site"
+          cd _astro-site
+          npm ci && npm run build
+          sed -i -e "s@repo=Path('..')@repo=Path('src/assets')@" -e "s@for d in .* for f in (repo/d)@for f in Path('src')@" -e "s@repo/'_config.yaml'@Path('astro.config.mjs')@" review.py
+          cp review.py "$RUNNER_TEMP/site/"
+          (cd "$RUNNER_TEMP/site" && npm ci && npm run build)
+          python3 ../tests/migration/check.py dist "$RUNNER_TEMP/site/dist"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Audit Astro-local images and sources' -- review.py
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config --local credential.helper '!gh auth git-credential'
+          git push origin HEAD:refs/heads/astro-redesign
