@@ -4,8 +4,8 @@ import {getImage} from 'astro:assets';
 import type {ImageMetadata} from 'astro';
 const images=import.meta.glob<ImageMetadata>('../../images/*.{jpg,jpeg,png,svg}',{eager:true,import:'default'});
 export const photo=(path:string)=>images['../../'+path]?.src;
-export const team=await Promise.all(readdirSync('../_members').filter(f=>f.endsWith('.md')).map(async f=>{
- const [,meta,body]=readFileSync('../_members/'+f,'utf8').split(/^---\s*$/m);
+export const team=await Promise.all(readdirSync('./src/content/members').filter(f=>f.endsWith('.md')).map(async f=>{
+ const [,meta,body]=readFileSync('./src/content/members/'+f,'utf8').split(/^---\s*$/m);
  const p=parse(meta);
  const path=f==='chelsea-thao.md'?'images/chelsea.jpeg':p.image;
  const src=images['../../'+path];

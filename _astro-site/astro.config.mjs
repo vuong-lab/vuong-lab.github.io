@@ -27,7 +27,7 @@ function build({dir}){
   if(path==='/')data={...org,description:desc,parentOrganization:{'@type':'CollegeOrUniversity',name:'University of Minnesota'}};
   const member=path.match(/^\/members\/([^/]+)\/$/);
   if(member){
-   const p=parse(read('../_members/'+member[1]+'.md','utf8').split(/^---[ \t]*\r?$/m)[1]);
+   const p=parse(read('./src/content/members/'+member[1]+'.md','utf8').split(/^---[ \t]*\r?$/m)[1]);
    if(!p.name)throw Error(path);
    const role=p.role==='pi'?'Principal investigator':p.group==='past'?'Former member':'Current member';
    desc=`${p.name} — ${role}, Vuong Lab at the University of Minnesota.`;

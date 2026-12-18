@@ -3,8 +3,8 @@ import {parse} from 'yaml';
 export function GET(){
  const root='https://vuong.science/';
  const esc=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
- const items=readdirSync('../_posts').filter(f=>f.endsWith('.md')).sort().reverse().flatMap(f=>{
- const [,meta,...body]=readFileSync('../_posts/'+f,'utf8').split(/^---[ \t]*\r?$/m);
+ const items=readdirSync('./src/content/news').filter(f=>f.endsWith('.md')).sort().reverse().flatMap(f=>{
+ const [,meta,...body]=readFileSync('./src/content/news/'+f,'utf8').split(/^---[ \t]*\r?$/m);
  const p=parse(meta); if(p?.category!=='news'||p.published===false||p.draft)return [];
  const name=f.slice(0,-3), day=name.slice(0,10), date=day+'T00:00:00Z';
  if(Date.parse(date)>Date.now())return [];

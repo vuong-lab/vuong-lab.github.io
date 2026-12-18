@@ -13,8 +13,8 @@ function parts(text:string){
  }
  return [...out,{label:text.slice(pos)}];
 }
-const news=readdirSync('../_posts').filter(f=>f.endsWith('.md')).sort().reverse().flatMap(f=>{
- const [,meta,...body]=readFileSync('../_posts/'+f,'utf8').split(/^---[ \t]*\r?$/m);
+const news=readdirSync('./src/content/news').filter(f=>f.endsWith('.md')).sort().reverse().flatMap(f=>{
+ const [,meta,...body]=readFileSync('./src/content/news/'+f,'utf8').split(/^---[ \t]*\r?$/m);
  if(parse(meta)?.category!=='news')return [];
  const text=body.join('---').replace(/<i\b[^>]*\bfa-[^>]*>\s*<\/i>/gi,'').trim();
  return [{date:f.slice(0,10),tokens:parts(text)}];
